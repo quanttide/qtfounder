@@ -51,7 +51,10 @@ pub struct Asset {
     #[serde(default)]
     pub category: String,
     /// `domain-asset` 或 `asset-domain`：前两段是领域在前还是资产在前。
+    ///
+    /// `maintain` 下线后暂无消费者；契约仍是事实源，字段照读取，不删。
     #[serde(default)]
+    #[allow(dead_code)]
     pub layout: String,
     /// 这一位置收什么。两端写在这里；十八类的内容写在 `[[category]]`。
     #[serde(default)]
@@ -67,6 +70,8 @@ impl Asset {
         }
     }
 
+    /// 契约里 role 为 memory 的十八类长期记忆。视图命令暂未消费（原先 `maintain` 用它筛落点）。
+    #[allow(dead_code)]
     pub fn is_memory(&self) -> bool {
         self.role == "memory"
     }
@@ -75,6 +80,8 @@ impl Asset {
         self.role == "source"
     }
 
+    /// 契约里 role 为 exit 的出口（archive）。同上，留接口不删。
+    #[allow(dead_code)]
     pub fn is_exit(&self) -> bool {
         self.role == "exit"
     }
@@ -211,10 +218,14 @@ impl Contract {
         self.asset.iter().find(|asset| asset.is_source())
     }
 
+    /// 出口资产（archive）。`maintain` 下线后暂无消费者。
+    #[allow(dead_code)]
     pub fn exit(&self) -> Option<&Asset> {
         self.asset.iter().find(|asset| asset.is_exit())
     }
 
+    /// 十八类长期记忆。`maintain` 下线后暂无消费者。
+    #[allow(dead_code)]
     pub fn memory(&self) -> Vec<&Asset> {
         self.asset
             .iter()

@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+
+- **`asset maintain` 子命令下线**：整理 context 并按资产契约搬进长期记忆仓的整条入口移除，`src/asset/maintain.rs` 一并删除（含当天保护、目标冲突、布局异常三套判定与全部单测）。归位改由外部流程做，`asset` 只剩 `contract`／`catalog`／`relation`／`axiom` 四个只读视图。
+- **`estate_root` 迁到 `asset` 模块根**：原先住在 `maintain` 里，`catalog` 还在用，原样搬进 `src/asset/mod.rs`（`pub(super)`），行为不变。
+- **契约读模型保留未删**：`Asset::layout`／`is_memory`／`is_exit` 与 `Contract::exit`／`memory` 已无消费者，但契约仍是事实源，标 `#[allow(dead_code)]` 留作视图命令的接口，不当作死代码删。
+- 用户指南 `docs/user-guide/asset.md` 删去第五节（maintain），入口数由五个改四个；`README`、`docs/index.md`、`docs/dev-guide/journal.md` 与 `skills/code-review` 的示例同步去掉该命令与已删文件的锚点。
+
 ## [0.1.0] - 2026-11-02
 
 ### Removed

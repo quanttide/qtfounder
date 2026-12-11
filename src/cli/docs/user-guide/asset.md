@@ -1,6 +1,6 @@
 # `qtfounder asset` 用户指南
 
-资产契约、清单、关系、公理与维护，五个入口。数据源是本仓 `src/asset/default-contract.toml`：十八类长期记忆，加 context 与 archive，共二十种资产。这里不另存一份资产表，改资产改那份契约。
+资产契约、清单、关系与公理，四个入口。数据源是本仓 `src/asset/default-contract.toml`：十八类长期记忆，加 context 与 archive，共二十种资产。这里不另存一份资产表，改资产改那份契约。
 
 ## 一、catalog：仓库里到底有没有
 
@@ -134,45 +134,10 @@ structure-not-concept  怀疑  目录名用代码实际结构，不用抽象概�
 
 - 新开仓库、改目录结构、拆分子模块之前，先看这层管着什么。
 - 判一条前提该标哪层时，先跑这两条对照：它像 `one-place` 那样拆了子模块还成立，还是像 `source-per-repo` 那样得有子模块才说得出口。
-- `maintain` 搬动 context 之前，`context-first` 说明新内容为什么先落 context 再整理。
+- 整理 context 之前，`context-first` 说明新内容为什么先落 context 再整理。
 
 只读契约，不替你标层。标层是判断题，工具只拦拼错与错标，判对错还是人来。
 
-## 五、maintain：整理 context 并搬进长期记忆仓
-
-context 与 archive 是「领域 / 资产」两级；长期记忆是资产一级仓库、领域一级文件夹。搬动时交换前两段：
-
-```text
-context/<领域>/<资产>/<余下> → <资产仓>/<领域>/<余下>
-```
-
-context 里资产在前、领域在后，也会被认出来并整理成领域在前。
-
-```bash
-qtfounder asset maintain --dry-run   # 预览要移动的文件
-qtfounder asset maintain --check     # 只整理与校验，不移动；有待移动时退出码 1
-qtfounder asset maintain             # 移动
-qtfounder asset maintain --json      # 给脚本读
-```
-
-输出分四段：
-
-```text
-根：.
-待移动 2
-  life/insight/a.md -> data/insight/life/a.md
-  work/journal/2026-10-27.md -> data/journal/work/2026-10-27.md
-目标已存在 0
-无法归位 0
-目标布局异常 0
-```
-
-- `--root` 指仓根，缺省当前目录。
-- 文件名等于今天（UTC）时留在 context 不移动，输出单列「当天不移动」——当天还要继续录入，隔天再搬。
-- 目标已存在时不覆盖，报「目标已存在」。
-- 目标仓的顶层出现资产名，说明还没做二次整理，报「目标布局异常」。
-- 命令只移动文件，不提交、不推、不改子模块指针。
-
-## 六、契约在哪
+## 五、契约在哪
 
 `src/asset/default-contract.toml`，从当前目录逐级往上找，`--rules` 可换一份。

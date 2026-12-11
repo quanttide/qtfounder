@@ -1,8 +1,8 @@
 //! 资产清单：20 种资产在仓库里各是什么状态。
 //!
-//! 只读文件系统，不改目录。路径相对 estate 根算，与 `maintain` 同一个根：从 `--root`
-//! 起向上定位含 context 的仓根，起点本身含就直接用——不然从子目录跑会静默报一份
-//! 全缺的假清单。二十种 = context（入口）+ 十八类长期记忆 + archive（出口）。
+//! 只读文件系统，不改目录。路径相对 estate 根算：从 `--root` 起向上定位含 context 的
+//! 仓根，起点本身含就直接用——不然从子目录跑会静默报一份全缺的假清单。
+//! 二十种 = context（入口）+ 十八类长期记忆 + archive（出口）。
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +26,7 @@ pub struct CatalogArgs {
 
 pub fn run(args: &CatalogArgs, rules: Option<&Path>) -> Result<i32, String> {
     let contract = Contract::load(rules)?;
-    let (root, upward) = super::maintain::estate_root(&contract, &args.root)?;
+    let (root, upward) = super::estate_root(&contract, &args.root)?;
     let rows: Vec<(&Asset, bool)> = contract
         .asset
         .iter()

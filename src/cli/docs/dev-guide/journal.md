@@ -59,7 +59,7 @@ qtfounder journal archive [--period 2026-11] [-y]  # 散页归位；默认预览
 纪律：
 
 - 默认预览，逐行打印「从 → 到」，`-y` 才执行
-- 目标已存在就跳过并报，不覆盖（同 `asset maintain` 的规矩）
+- 目标已存在就跳过并报，不覆盖
 - 移动完只打印分层提交清单（`data/context`、`data/journal`、父仓指针），提交仍走 git-commit 流程，命令不自动提交
 - 幂等：第二遍跑零移动
 

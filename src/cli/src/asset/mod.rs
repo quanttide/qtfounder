@@ -1,20 +1,22 @@
-//! `qtfounder asset`：资产契约、清单、关系、公理与维护。
+//! `qtfounder asset`：资产契约、清单、关系与公理。
 //!
-//! `contract`、`catalog`、`relation`、`axiom` 是只读视图，数据源是归位契约——
-//! 十八类长期记忆加两端，共二十种资产。`maintain` 整理 context 的「领域 / 资产」结构，并按关系搬到长期记忆仓。
+//! 四个入口都是只读视图，数据源是资产契约——十八类长期记忆加两端，共二十种资产。
+//! 整理 context 并搬进长期记忆仓的 `maintain` 已下线（2026-12-11），归位改由外部流程做；
+//! 这里只留「estate 根怎么找」这一条共用能力，`catalog` 还要用。
 
 pub mod axiom;
 pub mod catalog;
 pub mod contract;
-pub mod maintain;
 pub mod relation;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use clap::{Args, Subcommand};
 
+use self::contract::Contract;
+
 /// 打「根」那一行：向上定位过就把起点也写出来，让人看得见它不是按给的路径直算的。
-/// `catalog` 与 `maintain` 都用它，措辞只此一处。
+/// `catalog` 用它，措辞只此一处。
 pub fn root_line(root: &std::path::Path, upward: bool, start: &std::path::Path) {
     if upward {
         println!(
@@ -46,8 +48,6 @@ pub enum AssetCommand {
     Relation(relation::RelationArgs),
     /// 看资产领域的公理：管这个领域怎么运转的前提
     Axiom(axiom::AxiomArgs),
-    /// 整理 context 并搬到长期记忆仓
-    Maintain(maintain::MaintainArgs),
 }
 
 pub fn run(args: &AssetArgs) -> Result<i32, String> {
@@ -56,6 +56,39 @@ pub fn run(args: &AssetArgs) -> Result<i32, String> {
         AssetCommand::Catalog(command) => catalog::run(command, args.rules.as_deref()),
         AssetCommand::Relation(command) => relation::run(command, args.rules.as_deref()),
         AssetCommand::Axiom(command) => axiom::run(command, args.rules.as_deref()),
-        AssetCommand::Maintain(command) => maintain::run(command, args.rules.as_deref()),
     }
+}
+
+/// Estate 根：从 `start` 起沿祖先目录向上，找第一个直接含契约 source 资产路径的目录；
+/// 起点本身含就直接用。返回（仓根，是否向上才找到）。
+///
+/// 刻意不问 git：`data/roadmap` 这类子模块的 `--show-toplevel` 是它自己，不是 estate 根，
+/// 用 git 版在子模块里会认错家。对照 `git::common::git_root`。
+///
+/// 找不到必须报错——「路径指错了」和「真没东西可搬」不能混成同一种输出。
+/// 查找键取自契约 `source.path`，不写死：契约换路径，解析跟着换。
+///
+/// 这条原先住在 `maintain` 里，`maintain` 下线后留在这儿，因为 `catalog` 还在用。
+pub(super) fn estate_root(contract: &Contract, start: &Path) -> Result<(PathBuf, bool), String> {
+    let source = contract
+        .source()
+        .ok_or_else(|| "契约缺少 source 资产：context".to_string())?;
+    let start = std::fs::canonicalize(start)
+        .map_err(|error| format!("{} 走不到：{error}", start.display()))?;
+    let mut searched = Vec::new();
+    let mut dir = Some(start.as_path());
+    while let Some(current) = dir {
+        searched.push(current.display().to_string());
+        if current.join(&source.path).is_dir() {
+            return Ok((current.to_path_buf(), current != start));
+        }
+        dir = current.parent();
+    }
+    Err(format!(
+        "找不到 {}：自 {} 向上 {} 级目录都查过（{}）；--root 指到直接包含它的仓根",
+        source.path,
+        start.display(),
+        searched.len(),
+        searched.join(" ")
+    ))
 }

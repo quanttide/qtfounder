@@ -13,7 +13,7 @@
 - [`docs`](user-guide/docs.md)：文档审计，表格、列表、密度、加粗与分割线五层；阈值未标定前密度只观测。
 - [`write`](user-guide/write.md)：表达审计，体裁、读者、主题三轴，加空话、口号、指路与结构四层。
 - [`think`](user-guide/think.md)：认知侧，`load` 看消耗记在哪、`reflect` 记一条反思、`model` 看模型。
-- [`asset`](user-guide/asset.md)：资产，`catalog` 清点二十种资产、`contract` 看边界、`relation` 看角色与迁入边、`maintain` 整理 context 并搬进长期记忆仓。
+- [`asset`](user-guide/asset.md)：资产，`catalog` 清点二十种资产、`contract` 看边界、`relation` 看角色与迁入边。
 - [`product`](user-guide/product.md)：需求与澄清，`clarify` 记一次「不对劲」，`requirement` 看攒出了什么。
 - [`execute`](user-guide/execute.md)：待办的收与抽，`collect` 收进池子，`draw` 按优先级抽一件开工。
 - [`data`](user-guide/data.md)：标注三样——`rule` 设计规则，`task` 看任务包，`result` 导入与统计；与 studio、lite 共用一份 XDG 存储。
