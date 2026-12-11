@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Removed
 
 - **`asset maintain` 子命令下线**：整理 context 并按资产契约搬进长期记忆仓的整条入口移除，`src/asset/maintain.rs` 一并删除（含当天保护、目标冲突、布局异常三套判定与全部单测）。归位改由外部流程做，`asset` 只剩 `contract`／`catalog`／`relation`／`axiom` 四个只读视图。
