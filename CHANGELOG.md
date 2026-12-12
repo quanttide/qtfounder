@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### 修复
+
+- 链接指向：`src/cli/docs/dev-guide/index.md` 的实现任务清单改指 `../../ROADMAP.md`（原 `../ROADMAP.md` 落在 docs/），`src/cli/skills/code-reflect/SKILL.md` 的路线图维护手册链接按实际层级改到 `docs/handbook/work/roadmap-maintenance.md`
 ### Added
 
 - qtfounder-lite 发布加固（`lite/v0.1.0-alpha.5`）：产物全量 `no-cache`（文件名无 hash，长缓存会把旧代码钉在浏览器里一年，首屏因此一直打到旧 provider）、桶补静态托管兜底、标题改「量潮创始人 lite」

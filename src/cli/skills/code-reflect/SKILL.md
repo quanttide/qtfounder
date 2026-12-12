@@ -52,7 +52,7 @@ qtfounder code reflect --example
 
 **发现只进这一处**：`code reflect` 不存，`data/` 下别的文件也不存。你也不必另起笔记，路线图就是笔记。
 
-落位按 [`docs/handbook/work/roadmap-maintenance.md`](../../../docs/handbook/work/roadmap-maintenance.md)：
+落位按 [`docs/handbook/work/roadmap-maintenance.md`](../../../../../../docs/handbook/work/roadmap-maintenance.md)：
 
 - 要动手改的缺陷，进当前阶段的 `### 范围`，写成 `- [ ] <缺陷>（YYYY-MM-DD）`，日期即反思发生的那天；
 - 改方向的（这轮证明某条路走不通），并进该节已有的「方向输入（日期 体感）」行，不新开小节；
