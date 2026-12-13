@@ -54,7 +54,13 @@ impl Registry {
     pub fn listening(&self, event: &str) -> Vec<&Subscription> {
         self.subscriptions
             .iter()
-            .filter(|item| item.enabled && item.trigger == (Trigger::Event { name: event.to_string() }))
+            .filter(|item| {
+                item.enabled
+                    && item.trigger
+                        == (Trigger::Event {
+                            name: event.to_string(),
+                        })
+            })
             .collect()
     }
 }
@@ -69,10 +75,9 @@ pub fn load(path: &Path) -> Result<Registry, String> {
     if !path.exists() {
         return Ok(Registry::default());
     }
-    let text = std::fs::read_to_string(path)
-        .map_err(|err| format!("读不了 {}：{err}", path.display()))?;
-    serde_json::from_str(&text)
-        .map_err(|err| format!("{} 解析失败：{err}", path.display()))
+    let text =
+        std::fs::read_to_string(path).map_err(|err| format!("读不了 {}：{err}", path.display()))?;
+    serde_json::from_str(&text).map_err(|err| format!("{} 解析失败：{err}", path.display()))
 }
 
 /// 写表。建父目录，末尾补一个换行。
@@ -81,11 +86,10 @@ pub fn save(path: &Path, registry: &Registry) -> Result<(), String> {
         std::fs::create_dir_all(parent)
             .map_err(|err| format!("建不了目录 {}：{err}", parent.display()))?;
     }
-    let mut text = serde_json::to_string_pretty(registry)
-        .map_err(|err| format!("序列化失败：{err}"))?;
+    let mut text =
+        serde_json::to_string_pretty(registry).map_err(|err| format!("序列化失败：{err}"))?;
     text.push('\n');
-    std::fs::write(path, text)
-        .map_err(|err| format!("写不了 {}：{err}", path.display()))
+    std::fs::write(path, text).map_err(|err| format!("写不了 {}：{err}", path.display()))
 }
 
 #[cfg(test)]
@@ -109,7 +113,8 @@ mod tests {
 
     #[test]
     fn 表文件不在就是空表() {
-        let path = std::env::temp_dir().join(format!("qtfounder-infra-none-{}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("qtfounder-infra-none-{}", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let registry = load(&path).expect("文件不在应是空表，不是错误");
         assert!(registry.subscriptions.is_empty());
@@ -117,11 +122,20 @@ mod tests {
 
     #[test]
     fn 存了再读回来一致() {
-        let dir = std::env::temp_dir().join(format!("qtfounder-infra-round-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("qtfounder-infra-round-{}", std::process::id()));
         let path = dir.join("subs.json");
         let mut registry = Registry::default();
-        registry.subscriptions.push(sub("a", event("pre-commit"), true));
-        registry.subscriptions.push(sub("b", Trigger::Every { spec: "0 3 * * *".into() }, true));
+        registry
+            .subscriptions
+            .push(sub("a", event("pre-commit"), true));
+        registry.subscriptions.push(sub(
+            "b",
+            Trigger::Every {
+                spec: "0 3 * * *".into(),
+            },
+            true,
+        ));
         save(&path, &registry).expect("写得进去");
         let back = load(&path).expect("读得回来");
         assert_eq!(back, registry);
@@ -131,9 +145,15 @@ mod tests {
     #[test]
     fn 派发名单只收已启用且盯这个事件的() {
         let mut registry = Registry::default();
-        registry.subscriptions.push(sub("on", event("pre-commit"), true));
-        registry.subscriptions.push(sub("off", event("pre-commit"), false));
-        registry.subscriptions.push(sub("other", event("post-release"), true));
+        registry
+            .subscriptions
+            .push(sub("on", event("pre-commit"), true));
+        registry
+            .subscriptions
+            .push(sub("off", event("pre-commit"), false));
+        registry
+            .subscriptions
+            .push(sub("other", event("post-release"), true));
         let names: Vec<&str> = registry
             .listening("pre-commit")
             .iter()
@@ -153,6 +173,11 @@ mod tests {
     fn 周期触发与事件触发存成不同的形() {
         let json = r#"{"kind":"every","spec":"1d"}"#;
         let trigger: Trigger = serde_json::from_str(json).expect("能解析");
-        assert_eq!(trigger, Trigger::Every { spec: "1d".to_string() });
+        assert_eq!(
+            trigger,
+            Trigger::Every {
+                spec: "1d".to_string()
+            }
+        );
     }
 }

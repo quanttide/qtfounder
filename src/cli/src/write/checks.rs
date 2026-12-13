@@ -32,7 +32,7 @@ pub fn check_text(
     findings.extend(check_slogan(path, text, contract));
     findings.extend(check_reference(path, text, contract));
     findings.extend(check_structure(path, text, contract));
-    findings.sort_by(|a, b| a.line.unwrap_or(0).cmp(&b.line.unwrap_or(0)));
+    findings.sort_by_key(|a| a.line.unwrap_or(0));
     findings
 }
 

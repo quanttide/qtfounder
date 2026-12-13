@@ -51,7 +51,11 @@ mod tests {
 
     #[test]
     fn 有xdg就拼应用目录() {
-        let root = data_home_from(None, Some(PathBuf::from("/xdg")), Some(PathBuf::from("/home/u")));
+        let root = data_home_from(
+            None,
+            Some(PathBuf::from("/xdg")),
+            Some(PathBuf::from("/home/u")),
+        );
         assert_eq!(root, PathBuf::from("/xdg/qtfounder"));
     }
 
@@ -68,11 +72,7 @@ mod tests {
 
     #[test]
     fn 空串当没有() {
-        let root = data_home_from(
-            Some(PathBuf::from("")),
-            Some(PathBuf::from("/xdg")),
-            None,
-        );
+        let root = data_home_from(Some(PathBuf::from("")), Some(PathBuf::from("/xdg")), None);
         assert_eq!(root, PathBuf::from("/xdg/qtfounder"));
     }
 }

@@ -103,20 +103,12 @@ fn add(name: &str, on: Option<&str>, every: Option<&str>, run: &str) -> Result<i
     if run.trim().is_empty() {
         return Err("命令不能为空".to_string());
     }
-    let trigger = match trigger_of(on, every) {
-        Ok(trigger) => trigger,
-        Err(error) => return Err(error),
-    };
+    let trigger = trigger_of(on, every)?;
 
     let path = store::registry_path();
-    let mut registry = match store::load(&path) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let mut registry = store::load(&path)?;
     if registry.get(name).is_some() {
-        return Err(
-            format!("已有同名订阅「{name}」；要改就先 remove，再 add"),
-        );
+        return Err(format!("已有同名订阅「{name}」；要改就先 remove，再 add"));
     }
     registry.subscriptions.push(Subscription {
         name: name.to_string(),
@@ -124,20 +116,18 @@ fn add(name: &str, on: Option<&str>, every: Option<&str>, run: &str) -> Result<i
         run: run.to_string(),
         enabled: true,
     });
-    if let Err(error) = store::save(&path, &registry) {
-        return Err(error);
-    }
-    println!("记下订阅「{name}」：{}", describe(&registry.subscriptions.last().unwrap().trigger));
+    store::save(&path, &registry)?;
+    println!(
+        "记下订阅「{name}」：{}",
+        describe(&registry.subscriptions.last().unwrap().trigger)
+    );
     println!("表在 {}", path.display());
     Ok(exit::OK)
 }
 
 fn list(json: bool) -> Result<i32, String> {
     let path = store::registry_path();
-    let registry = match store::load(&path) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let registry = store::load(&path)?;
     if json {
         let body = serde_json::to_string_pretty(&serde_json::json!({
             "path": path.display().to_string(),
@@ -163,28 +153,20 @@ fn list(json: bool) -> Result<i32, String> {
 
 fn remove(name: &str) -> Result<i32, String> {
     let path = store::registry_path();
-    let mut registry = match store::load(&path) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let mut registry = store::load(&path)?;
     let before = registry.subscriptions.len();
     registry.subscriptions.retain(|item| item.name != name);
     if registry.subscriptions.len() == before {
         eprintln!("没有订阅「{name}」；`infra list` 看有哪些");
         return Ok(exit::NOT_FOUND);
     }
-    if let Err(error) = store::save(&path, &registry) {
-        return Err(error);
-    }
+    store::save(&path, &registry)?;
     println!("删了订阅「{name}」");
     Ok(exit::OK)
 }
 
 fn run_one(name: &str) -> Result<i32, String> {
-    let registry = match store::load(&store::registry_path()) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let registry = store::load(&store::registry_path())?;
     let Some(item) = registry.get(name) else {
         eprintln!("没有订阅「{name}」；`infra list` 看有哪些");
         return Ok(exit::NOT_FOUND);
@@ -197,10 +179,7 @@ fn run_one(name: &str) -> Result<i32, String> {
 }
 
 fn fire(event: &str) -> Result<i32, String> {
-    let registry = match store::load(&store::registry_path()) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let registry = store::load(&store::registry_path())?;
     let listeners = registry.listening(event);
     if listeners.is_empty() {
         // 没人听不是错：事件可能在装订阅之前就发了。
@@ -256,10 +235,7 @@ fn execute(item: &Subscription) -> i32 {
 }
 
 fn emit(name: &str) -> Result<i32, String> {
-    let registry = match store::load(&store::registry_path()) {
-        Ok(registry) => registry,
-        Err(error) => return Err(error),
-    };
+    let registry = store::load(&store::registry_path())?;
     let Some(item) = registry.get(name) else {
         eprintln!("没有订阅「{name}」；`infra list` 看有哪些");
         return Ok(exit::NOT_FOUND);
@@ -322,15 +298,29 @@ mod tests {
         let item = sub("gate", event("pre-commit"), true);
         let lines = emit_lines(&item);
         assert_eq!(lines.len(), 2);
-        assert!(lines[0].contains(".githooks/pre-commit"), "注释要说清贴哪：{}", lines[0]);
+        assert!(
+            lines[0].contains(".githooks/pre-commit"),
+            "注释要说清贴哪：{}",
+            lines[0]
+        );
         assert_eq!(lines[1], "exec qtfounder infra fire pre-commit");
     }
 
     #[test]
     fn emit周期给crontab行() {
-        let item = sub("nightly", Trigger::Every { spec: "0 3 * * *".into() }, true);
+        let item = sub(
+            "nightly",
+            Trigger::Every {
+                spec: "0 3 * * *".into(),
+            },
+            true,
+        );
         let lines = emit_lines(&item);
-        assert!(lines[0].contains("crontab -e"), "注释要说清怎么贴：{}", lines[0]);
+        assert!(
+            lines[0].contains("crontab -e"),
+            "注释要说清怎么贴：{}",
+            lines[0]
+        );
         assert_eq!(lines[1], "0 3 * * * qtfounder infra run nightly");
     }
 
@@ -339,11 +329,19 @@ mod tests {
         // emit 只产文本，不写 crontab、不动钩子文件——立场写在 dev-guide/local-and-cloud.md。
         for item in [
             sub("a", event("pre-commit"), true),
-            sub("b", Trigger::Every { spec: "* * * * *".into() }, true),
+            sub(
+                "b",
+                Trigger::Every {
+                    spec: "* * * * *".into(),
+                },
+                true,
+            ),
         ] {
             for line in emit_lines(&item) {
-                assert!(!line.contains(">>") && !line.contains("crontab -e |"),
-                    "emit 里出现重定向，它不该替人写：{line}");
+                assert!(
+                    !line.contains(">>") && !line.contains("crontab -e |"),
+                    "emit 里出现重定向，它不该替人写：{line}"
+                );
             }
         }
     }

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use clap::{Args, Subcommand};
 use serde_json::json;
 
-use super::common::{display_name, git, git_command, repos, git_root};
+use super::common::{display_name, git, git_command, git_root, repos};
 
 /// `git submodule` 下的子命令。
 #[derive(Subcommand, Debug)]

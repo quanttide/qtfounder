@@ -3,9 +3,7 @@
 //! 模型与存储原语分家：这里只管「一份数据长什么样、算不算合法」，
 //! 不碰路径（路径在 `super`）也不做 IO（IO 在 `super::read_json_file`）。
 
-
 use serde::{Deserialize, Serialize};
-
 
 /// 一个标签：机器名 + 显示名 + 定义与正反例（设计规则时用来把话说清楚）。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -140,4 +138,3 @@ pub fn tally(results: &[ResultLine]) -> Vec<TaskTally> {
         })
         .collect()
 }
-

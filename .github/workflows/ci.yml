@@ -4,14 +4,36 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/cli/**'
       - 'src/provider/**'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
+      - 'src/cli/**'
       - 'src/provider/**'
       - '.github/workflows/ci.yml'
 
 jobs:
+  cli:
+    name: CLI Test & Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Format check
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
   provider:
     name: Provider Test & Lint
     runs-on: ubuntu-latest

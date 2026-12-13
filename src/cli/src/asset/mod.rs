@@ -19,11 +19,7 @@ use self::contract::Contract;
 /// `catalog` 用它，措辞只此一处。
 pub fn root_line(root: &std::path::Path, upward: bool, start: &std::path::Path) {
     if upward {
-        println!(
-            "根：{}（自 {} 向上定位）",
-            root.display(),
-            start.display()
-        );
+        println!("根：{}（自 {} 向上定位）", root.display(), start.display());
     } else {
         println!("根：{}", root.display());
     }

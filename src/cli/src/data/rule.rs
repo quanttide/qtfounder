@@ -8,10 +8,12 @@ use clap::Subcommand;
 
 use serde::{Deserialize, Serialize};
 
-
 use crate::product::store;
 
-use super::{model::{Rule, RuleLabel, RuleSource, validate_rule}, read_json_file, write_json_file, rules_dir};
+use super::{
+    model::{Rule, RuleLabel, RuleSource, validate_rule},
+    read_json_file, rules_dir, write_json_file,
+};
 
 #[derive(Subcommand, Debug)]
 pub enum RuleCommand {
@@ -220,4 +222,3 @@ fn load_all_rules() -> Result<Vec<Rule>, crate::product::AppError> {
     rules.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(rules)
 }
-

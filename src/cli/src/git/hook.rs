@@ -9,8 +9,8 @@ use clap::{Args, Subcommand};
 use serde_json::json;
 
 use super::common::{
-    HOOKS_DIR, Repo, configured_path, display_name, git_command, non_executable, repos,
-    git_root, same_path,
+    HOOKS_DIR, Repo, configured_path, display_name, git_command, git_root, non_executable, repos,
+    same_path,
 };
 use super::run::{self, RunArgs};
 

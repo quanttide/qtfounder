@@ -8,8 +8,6 @@ use clap::Subcommand;
 
 use serde::Serialize;
 
-
-
 use super::{model::Task, read_json_file, tasks_dir};
 
 #[derive(Subcommand, Debug)]
@@ -129,4 +127,3 @@ fn load_all_tasks() -> Result<Vec<Task>, crate::product::AppError> {
     tasks.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(tasks)
 }
-

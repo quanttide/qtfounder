@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 use crate::product::store;
 
-use super::{model::ResultLine, tally, results_dir};
+use super::{model::ResultLine, results_dir, tally};
 
 #[derive(Subcommand, Debug)]
 pub enum ResultCommand {
@@ -57,10 +57,10 @@ fn load_results(task_filter: Option<&str>) -> Result<Vec<ResultLine>, crate::pro
         let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) else {
             continue;
         };
-        if let Some(filter) = task_filter {
-            if stem != filter {
-                continue;
-            }
+        if let Some(filter) = task_filter
+            && stem != filter
+        {
+            continue;
         }
         if path.extension().and_then(|ext| ext.to_str()) != Some("jsonl") {
             continue;
@@ -243,4 +243,3 @@ pub(crate) fn run_result(command: ResultCommand) -> Result<(), crate::product::A
         }
     }
 }
-
