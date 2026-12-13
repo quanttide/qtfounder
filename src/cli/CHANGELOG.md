@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0-alpha.1] - 2026-12-13
+
+### Changed
+- 文档格式化功能（docs format 与 docs-format Skill）迁移至文档工程 CLI 中维护
+
+### Fixed
+- 修正文档中的两处链接指向错误
+
 ## [Unreleased]
 
 ### 变更
