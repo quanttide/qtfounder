@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- **`docs format` 与 `docs-format` Skill 迁出**：格式状态（数七类格式元素）与随 CLI 发布的文档格式章程 Skill 移到文档工程侧的命令行工具，本 CLI 的 `docs` 只保留审计与 `docs check`。随之删掉 `status` 计数模块、`scan::statuses` 与列表层只为计数服务的 `is_item`
+- 随 CLI 发布的 Skill 由十一条减为十条（`docs-format` 迁出）
+
 ## [0.2.0] - 2026-12-11
 
 ### Removed

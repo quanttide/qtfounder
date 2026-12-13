@@ -46,7 +46,7 @@ mod tests {
     }
 
     #[test]
-    fn 嵌入清单只有十一条() {
+    fn 嵌入清单只有十条() {
         let ids: Vec<&str> = super::all().iter().map(|entry| entry.id).collect();
         if ids.is_empty() {
             return;
@@ -57,7 +57,6 @@ mod tests {
                 "code-reflect",
                 "code-review",
                 "design-review",
-                "docs-format",
                 "execute-collect",
                 "language-govern",
                 "product-collect",
@@ -66,7 +65,7 @@ mod tests {
                 "write-express",
                 "write-review",
             ],
-            "随 CLI 发布的 Skill 应当只有这十一条"
+            "随 CLI 发布的 Skill 应当只有这十条"
         );
     }
 }
