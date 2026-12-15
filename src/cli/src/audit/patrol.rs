@@ -19,9 +19,9 @@ use walkdir::WalkDir;
 use crate::docs::contract::Contract as DocsContract;
 use crate::docs::model::Severity as DocsSeverity;
 use crate::docs::scan::scan as scan_docs;
-use crate::language::contract::Contract as LanguageContract;
-use crate::language::model::Severity as LanguageSeverity;
-use crate::language::scan::scan as scan_language;
+use narrative_engineering::language::contract::Contract as LanguageContract;
+use narrative_engineering::language::model::Severity as LanguageSeverity;
+use narrative_engineering::language::scan::scan as scan_language;
 
 /// 一条命中：同一个文件、同一条规则、同一种改法，算一条。
 type Key = (String, String, String);

@@ -18,9 +18,9 @@ use clap::Args;
 use crate::docs::contract::Contract as DocsContract;
 use crate::docs::model::Severity as DocsSeverity;
 use crate::docs::scan::scan as scan_docs;
-use crate::language::contract::Contract as LanguageContract;
-use crate::language::model::Severity as LanguageSeverity;
-use crate::language::scan::scan as scan_language;
+use narrative_engineering::language::contract::Contract as LanguageContract;
+use narrative_engineering::language::model::Severity as LanguageSeverity;
+use narrative_engineering::language::scan::scan as scan_language;
 
 /// 文字体检：合并两套审计，每期只说一处。
 #[derive(Args, Debug)]

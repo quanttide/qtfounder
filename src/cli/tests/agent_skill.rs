@@ -115,7 +115,7 @@ fn 顶层有命令且装skill并入agent() {
     let output = run(temp.path(), &["--help"]);
     assert_eq!(output.code, 0, "{}", output.stderr);
     for name in [
-        "language", "docs", "think", "product", "agent", "git", "audit", "design",
+        "docs", "think", "product", "agent", "git", "audit", "design",
     ] {
         assert!(
             output.stdout.contains(name),

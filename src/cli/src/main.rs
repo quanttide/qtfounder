@@ -15,7 +15,6 @@ mod docs;
 mod execute;
 mod git;
 mod infra;
-mod language;
 mod product;
 mod think;
 
@@ -31,8 +30,6 @@ struct Cli {
 /// 子命令注册表：新功能在这里加一个枚举分支。
 #[derive(Subcommand)]
 enum CliCommand {
-    /// 语言检查：落点、术语、数字、句法、语用六层
-    Language(language::LanguageArgs),
     /// 文档审计：表格、列表与密度三层；format 数格式元素，check 比对技能索引
     Docs(docs::DocsArgs),
     /// 认知：负载看消耗落点、reflect 记一条、model 看模型
@@ -59,13 +56,6 @@ enum CliCommand {
 
 fn main() {
     match Cli::parse().command {
-        Some(CliCommand::Language(args)) => match language::run_language(&args) {
-            Ok(exit_code) => std::process::exit(exit_code),
-            Err(message) => {
-                eprintln!("{message}");
-                std::process::exit(core::exit::USAGE);
-            }
-        },
         Some(CliCommand::Docs(args)) => match docs::run_docs(&args) {
             Ok(exit_code) => std::process::exit(exit_code),
             Err(message) => {

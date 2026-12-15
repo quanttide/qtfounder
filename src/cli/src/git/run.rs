@@ -12,9 +12,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Args, ValueEnum};
 
-use crate::language::contract::{self, Contract};
-use crate::language::model::{Finding, Severity, Verdict};
-use crate::language::scan;
+use narrative_engineering::language::contract::Contract;
+use narrative_engineering::language::model::{Finding, Severity, Verdict};
+use narrative_engineering::language::scan;
 
 use super::common::{HOOKS_DIR, display_name, git, git_command, git_root};
 use super::submodule;
@@ -171,22 +171,9 @@ impl Drop for TempBase {
     }
 }
 
-fn load_contract(workspace: &Path) -> Result<Contract, String> {
-    if let Ok(path) = std::env::var(contract::CONTRACT_ENV)
-        && !path.is_empty()
-    {
-        return Contract::load(Some(Path::new(&path)));
-    }
-    for relative in [
-        "apps/qtfounder/src/cli/src/language/default-contract.toml",
-        "src/cli/src/language/default-contract.toml",
-        "src/language/default-contract.toml",
-    ] {
-        let candidate = workspace.join(relative);
-        if candidate.is_file() {
-            return Contract::load(Some(&candidate));
-        }
-    }
+fn load_contract(_workspace: &Path) -> Result<Contract, String> {
+    // 契约随 language 迁至 qtcloud-write:查找(env → 上溯 → 用户级 → 内嵌)在 Contract::load 里,
+    // 本仓不再持有 language 契约文件,原先的仓内相对路径列表随之作废。
     Contract::load(None)
 }
 

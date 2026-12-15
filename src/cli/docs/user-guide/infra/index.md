@@ -17,7 +17,7 @@
 
 ```bash
 qtfounder infra add gate --on pre-commit --run "qtfounder git hook run pre-commit"
-qtfounder infra add nightly --every "0 3 * * *" --run "qtfounder language docs --top 5"
+qtfounder infra add nightly --every "0 3 * * *" --run "material language docs --top 5"
 ```
 
 名字在表内唯一，重名报错；要改先 `remove` 再 `add`。表落 `<数据根>/infra/subscriptions.json`，与 `data`、`execute` 同一个 XDG 约定。

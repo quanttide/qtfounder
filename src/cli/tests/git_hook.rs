@@ -210,7 +210,7 @@ fn 闸门只拦新引入的词() {
                 "--root",
                 root.to_str().unwrap(),
             ],
-            &[("QTFOUNDER_LANGUAGE_CONTRACT", contract)],
+            &[("QTCLOUD_WRITE_LANGUAGE_CONTRACT", contract)],
         )
     };
 

@@ -1,7 +1,7 @@
 //! 契约：一次读进内存，判断层只认它。
 //!
-//! 与 `language` 的契约同构——一份契约 = 一类介质的验收标准。查找顺序也一样：
-//! `--rules` → 环境变量 → 从当前目录往上找 `src/docs/default-contract.toml` → 用户级目录。
+//! 与 qtcloud-write 的 `language` 契约同构——一份契约 = 一类介质的验收标准。
+//! 查找顺序：`--rules` → 环境变量 → 从当前目录往上找 `src/docs/default-contract.toml` → 用户级目录。
 
 use std::path::{Path, PathBuf};
 

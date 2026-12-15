@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::language::model::{Finding, Kind, Severity, Verdict};
+use narrative_engineering::language::model::{Finding, Kind, Severity, Verdict};
 
 use super::common::parse_submodule_line;
 use super::run::{new_findings, skipped};

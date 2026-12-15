@@ -98,7 +98,7 @@ execute-collect
   qtfounder execute draw
 language-govern
   qtfounder audit
-  qtfounder language
+  material language
   qtfounder docs
 ...
 未覆盖的命令组：agent、asset、code、data、git

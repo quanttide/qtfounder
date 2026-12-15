@@ -4,7 +4,7 @@
 //! 所以判断层只读 `default-contract.toml`，改口径改文件。
 //!
 //! 判的是「Agent 能不能靠名字和说明找对这份 Skill」，
-//! 不是文章写得好不好——文字层面归 `language`。
+//! 不是文章写得好不好——文字层面归 qtcloud-write 的 `material language`。
 
 use std::path::{Path, PathBuf};
 

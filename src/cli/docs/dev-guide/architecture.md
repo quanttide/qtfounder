@@ -36,14 +36,14 @@ Rust 自己的语法走 `syn`：给的是带类型 AST，判起来比 tree-sitte
 
 ## 四、两侧的对称性
 
-代码侧 `code` 已迁至 qtcloud-code 的 `assess`，表留在这里对照两套量法：
+代码侧 `code`、语言侧 `language` 已分别迁至 qtcloud-code 的 `assess` 与 qtcloud-write 的 `material language`，表留在这里对照两套量法：
 
-| | `qtcloud-code assess`（原 `code`） | `language` |
+| | `qtcloud-code assess`（原 `code`） | `qtcloud-write material language`（原 `language`） |
 |---|---|---|
 | 介质 | 源码 | Markdown |
 | 层数 | 4 | 7 |
-| 契约 | qtcloud-code 仓 `src/cli/src/assess/default-contract.toml` | `src/language/default-contract.toml` |
-| 环境变量 | `QTCLOUD_CODE_CONTRACT` | `QTFOUNDER_LANGUAGE_CONTRACT` |
+| 契约 | qtcloud-code 仓 `src/cli/src/assess/default-contract.toml` | qtcloud-write 仓 `src/cli/src/language/default-contract.toml` |
+| 环境变量 | `QTCLOUD_CODE_CONTRACT` | `QTCLOUD_WRITE_LANGUAGE_CONTRACT` |
 | 语义层 | 无 | `--sense` |
 
 不对称的地方都写明了理由，没有一处是「先这样吧」。

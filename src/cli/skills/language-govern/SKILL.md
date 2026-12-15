@@ -7,7 +7,7 @@ description: 清理一批禁用词、判断某个词还能不能用、或跑文�
 
 禁用词不是「这些词不好」，是「这些词不属于这里」。治理要做的不是通篇换词，是逐处判它在这个语境里算不算错，再把整批落在同一次改动里。
 
-规则在哪：章程写边界与例外（`docs/bylaw/language/`），规格写语境的定义（`docs/specification/language/context.md`），词表与替代写法在工具契约（`apps/qtfounder/src/cli/src/language/default-contract.toml`）。这份 Skill 只写怎么动手。
+规则在哪：章程写边界与例外（`docs/bylaw/language/`），规格写语境的定义（`docs/specification/language/context.md`），词表与替代写法在工具契约（qtcloud-write 仓 `~/repos/quanttide/domains/quanttide-write/apps/qtcloud-write/src/cli/src/language/default-contract.toml`）。这份 Skill 只写怎么动手。
 
 ## 何时用
 
@@ -23,7 +23,7 @@ description: 清理一批禁用词、判断某个词还能不能用、或跑文�
 ```bash
 qtfounder audit        # 体检：每期只说一处
 git config core.hooksPath   # 闸门：应是 .githooks
-cat apps/qtfounder/src/cli/src/language/default-contract.toml | head -40
+cat ~/repos/quanttide/domains/quanttide-write/apps/qtcloud-write/src/cli/src/language/default-contract.toml | head -40
 ```
 
 闸门只拦新增用词。它保证这一轮不会改出新错，也让「一轮一个词」有边界。
@@ -35,7 +35,7 @@ cat apps/qtfounder/src/cli/src/language/default-contract.toml | head -40
 体检只报一处，取全量要用语言审计的 JSON：
 
 ```bash
-qtfounder language . --rules apps/qtfounder/src/cli/src/language/default-contract.toml --json \
+material language . --rules ~/repos/quanttide/domains/quanttide-write/apps/qtcloud-write/src/cli/src/language/default-contract.toml --json \
   > /tmp/lang.json
 ```
 
@@ -91,7 +91,7 @@ if text.count(old) != expected:
 ### 第五步：两套审计复查
 
 ```bash
-qtfounder language . --rules apps/qtfounder/src/cli/src/language/default-contract.toml --json
+material language . --rules ~/repos/quanttide/domains/quanttide-write/apps/qtcloud-write/src/cli/src/language/default-contract.toml --json
 qtfounder docs . --rules apps/qtfounder/src/cli/src/docs/default-contract.toml --json
 qtfounder audit
 ```
