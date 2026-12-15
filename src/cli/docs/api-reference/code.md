@@ -49,4 +49,4 @@ JSON 输出 `{root, functional_questions, rules, anchors, experiences}`；`funct
 
 ## 四、体会存储
 
-`--record`／`--experiences` 读写 `<数据根>/review/experiences.json`，与 `write review` 的读者体会同一文件，靠 `domain`（`code`／`write`）区分。数据根解析：`QTFOUNDER_DATA` → `$XDG_DATA_HOME/qtfounder` → `~/.local/share/qtfounder`。
+`--record`／`--experiences` 读写 `<数据根>/review/experiences.json`，与 `material write review`（qtcloud-write） 的读者体会同一文件，靠 `domain`（`code`／`write`）区分。数据根解析：`QTFOUNDER_DATA` → `$XDG_DATA_HOME/qtfounder` → `~/.local/share/qtfounder`。

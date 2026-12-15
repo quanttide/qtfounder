@@ -1,4 +1,4 @@
-//! `review`：两个评审命令（`code review`、`write review`）共用的体会记录。
+//! `review`：`code review` 与 qtcloud-write 的 `material write review` 共用的体会记录。
 //!
 //! 机器只递证据（骨架、锚点、纪律），**判断与体会归人**。这份存储就是「归人」的落点：
 //! 审完之后，人把这次的使用体会记下来，落在这里；下次审同一件事时摊开看。

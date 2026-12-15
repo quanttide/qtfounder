@@ -1,8 +1,9 @@
-//! `code review` 与 `write review` 的集成测试：真的跑二进制，按退出码与输出判。
+//! `code review` 的集成测试：真的跑二进制，按退出码与输出判。
 //!
 //! 单元测试（`review::tests`）验证存储，这里验证命令面：骨架出不出得来、
-//! 体会记不记得进、多个人各记一条、领域（code／write）分不分得开、
-//! 缺 --user 时退不退出 2。
+//! 体会记不记得进、多个人各记一条、缺 --user 时退不退出 2。
+//! 读者评审已随 `write` 命令迁到 qtcloud-write（`material write review`），
+//! 它的集成测试在那边；体会文件两 CLI 仍共用，本文件只测 code 侧。
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -14,13 +15,6 @@ const BIN: &str = env!("CARGO_BIN_EXE_qtfounder");
 fn code_contract() -> String {
     format!(
         "{}/src/code/default-contract.toml",
-        env!("CARGO_MANIFEST_DIR")
-    )
-}
-
-fn write_contract() -> String {
-    format!(
-        "{}/src/write/default-contract.toml",
         env!("CARGO_MANIFEST_DIR")
     )
 }
@@ -69,7 +63,6 @@ fn run(data_root: &Path, cwd: &Path, args: &[&str]) -> Outcome {
         .current_dir(cwd)
         .env("QTFOUNDER_DATA", data_root)
         .env("QTFOUNDER_CODE_CONTRACT", code_contract())
-        .env("QTFOUNDER_WRITE_CONTRACT", write_contract())
         .output()
         .expect("二进制跑得起来");
     Outcome {
@@ -86,7 +79,6 @@ fn record(data_root: &Path, cwd: &Path, args: &[&str], body: &str) -> Outcome {
         .current_dir(cwd)
         .env("QTFOUNDER_DATA", data_root)
         .env("QTFOUNDER_CODE_CONTRACT", code_contract())
-        .env("QTFOUNDER_WRITE_CONTRACT", write_contract())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -214,154 +206,4 @@ fn code_review体会出现在报告里() {
     let out = run(data.path(), work.path(), &["code", "review", "a.md"]);
     assert!(out.stdout.contains("记在报告里的一条"), "{}", out.stdout);
     assert!(out.stdout.contains("[alice]"), "{}", out.stdout);
-}
-
-#[test]
-fn write_review出读者骨架不从作者角度() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-    write_doc(work.path(), "a.md");
-
-    let out = run(data.path(), work.path(), &["write", "review", "a.md"]);
-    assert_eq!(out.code, 0, "零命中退 0：{}", out.stderr);
-    assert!(out.stdout.contains("# 读者评审"), "{}", out.stdout);
-    assert!(out.stdout.contains("## 读者视角"), "{}", out.stdout);
-    assert!(out.stdout.contains("读者是谁"), "{}", out.stdout);
-    // 立场：禁止滑回作者/编辑角度。
-    assert!(
-        out.stdout.contains("视角别滑回作者侧"),
-        "骨架该写明立场：{}",
-        out.stdout
-    );
-}
-
-#[test]
-fn write_review读者体会与代码体会分得开() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-    write_doc(work.path(), "a.md");
-
-    record(
-        data.path(),
-        work.path(),
-        &["code", "review", "a.md", "--record", "--user", "alice"],
-        "代码审查的体会",
-    );
-    record(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--record", "--user", "carol"],
-        "读者评审的体会",
-    );
-
-    let code = run(
-        data.path(),
-        work.path(),
-        &["code", "review", "a.md", "--experiences"],
-    );
-    assert!(code.stdout.contains("代码审查的体会"), "{}", code.stdout);
-    assert!(
-        !code.stdout.contains("读者评审的体会"),
-        "code 侧不该有 write 体会：{}",
-        code.stdout
-    );
-
-    let write = run(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--experiences"],
-    );
-    assert!(write.stdout.contains("读者评审的体会"), "{}", write.stdout);
-    assert!(
-        !write.stdout.contains("代码审查的体会"),
-        "write 侧不该有 code 体会：{}",
-        write.stdout
-    );
-}
-
-#[test]
-fn write_review多人读者各记一条() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-    write_doc(work.path(), "a.md");
-
-    record(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--record", "--user", "carol"],
-        "carol 读到这停了",
-    );
-    record(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--record", "--user", "dave"],
-        "dave 这节最解渴",
-    );
-
-    let out = run(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--experiences"],
-    );
-    assert!(out.stdout.contains("carol"), "{}", out.stdout);
-    assert!(out.stdout.contains("dave"), "{}", out.stdout);
-    assert!(
-        out.stdout.contains("2 条"),
-        "两个读者该是两条：{}",
-        out.stdout
-    );
-}
-
-#[test]
-fn write_review体会缺user退2() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-    write_doc(work.path(), "a.md");
-
-    let out = record(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--record"],
-        "忘了说是谁",
-    );
-    assert_eq!(out.code, 2, "缺 --user 是用法错：{}", out.stderr);
-    assert!(out.stderr.contains("--user"), "{}", out.stderr);
-}
-
-#[test]
-fn write_review目标不在退3() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-
-    let out = run(data.path(), work.path(), &["write", "review", "nothing.md"]);
-    assert_eq!(out.code, 3, "目标缺席退 3：{}", out.stderr);
-}
-
-#[test]
-fn write_review_json_带读者视角与体会() {
-    let data = TempRoot::new("data");
-    let work = TempRoot::new("work");
-    write_doc(work.path(), "a.md");
-
-    record(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--record", "--user", "carol"],
-        "JSON 里的一条",
-    );
-    let out = run(
-        data.path(),
-        work.path(),
-        &["write", "review", "a.md", "--json"],
-    );
-    let parsed: serde_json::Value = serde_json::from_str(&out.stdout).expect("是合法 JSON");
-    assert!(
-        parsed["reader_layers"].as_array().is_some(),
-        "读者视角是个数组"
-    );
-    assert!(
-        !parsed["experiences"].as_array().unwrap().is_empty(),
-        "体会进 JSON"
-    );
-    assert_eq!(parsed["experiences"][0]["user"], "carol");
 }

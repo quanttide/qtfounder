@@ -126,7 +126,7 @@ qtfounder code review <目标> --experiences        # 列出所有人的体会
 qtfounder code review <目标> --experiences --json  # 给脚本读
 ```
 
-体会与 `write review` 的读者体会落在同一处（`<数据根>/review/experiences.json`），靠 domain 区分代码审查与读者评审。体会是人的话，机器不代笔、不改写。报告里有一节「使用体会」，记过的会摊在那儿。
+体会与 `material write review`（qtcloud-write） 的读者体会落在同一处（`<数据根>/review/experiences.json`），靠 domain 区分代码审查与读者评审。体会是人的话，机器不代笔、不改写。报告里有一节「使用体会」，记过的会摊在那儿。
 
 ## 排错
 

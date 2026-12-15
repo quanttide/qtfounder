@@ -135,21 +135,21 @@ mod tests {
 
     #[test]
     fn 从正文提取命令并去重() {
-        let text = "先跑 `qtfounder asset axiom`，再跑 `qtfounder asset axiom --json`，最后 `qtfounder write`。";
+        let text = "先跑 `qtfounder asset axiom`，再跑 `qtfounder asset axiom --json`，最后 `qtfounder design`。";
         let commands = commands_in(text);
         assert_eq!(
             commands,
             vec![
                 "qtfounder asset axiom".to_string(),
-                "qtfounder write".to_string()
+                "qtfounder design".to_string()
             ]
         );
     }
 
     #[test]
     fn 选项不会被当成子命令() {
-        let commands = commands_in("`qtfounder --version` 与 `qtfounder write`");
-        assert_eq!(commands, vec!["qtfounder write".to_string()]);
+        let commands = commands_in("`qtfounder --version` 与 `qtfounder design`");
+        assert_eq!(commands, vec!["qtfounder design".to_string()]);
     }
 
     #[test]
@@ -158,6 +158,6 @@ mod tests {
         let commands = vec!["qtfounder asset axiom".to_string()];
         let missing = uncovered(&contract, &commands);
         assert!(!missing.contains(&"asset".to_string()));
-        assert!(missing.contains(&"write".to_string()));
+        assert!(missing.contains(&"code".to_string()));
     }
 }
