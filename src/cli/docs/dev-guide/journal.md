@@ -134,5 +134,5 @@ qtfounder journal archive [--period 2026-11] [-y]  # 散页归位；默认预览
 ## 验证（已定的两个动词）
 
 - `journal list --period 2026-11` 与 `find data/context data/journal -name "20??-11-??.md"` 对得上，每条带出处
-- `journal archive --period 2026-10` 预览列出的正是域根散页；`-y` 执行后 `qtfounder docs audit` 的 journal 层仍绿；再跑一遍零移动
+- `journal archive --period 2026-10` 预览列出的正是域根散页；`-y` 执行后 `qtcloud-docs docs` 的 journal 层仍绿；再跑一遍零移动
 - 全程无网络调用，断网可跑

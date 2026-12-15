@@ -92,7 +92,7 @@ if text.count(old) != expected:
 
 ```bash
 material language . --rules ~/repos/quanttide/domains/quanttide-write/apps/qtcloud-write/src/cli/src/language/default-contract.toml --json
-qtfounder docs . --rules apps/qtfounder/src/cli/src/docs/default-contract.toml --json
+qtcloud-docs docs . --rules ~/repos/quanttide/domains/quanttide-docs/apps/qtcloud-docs/src/cli/src/docs/default-contract.toml --json
 qtfounder audit
 ```
 

@@ -16,12 +16,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use walkdir::WalkDir;
 
-use crate::docs::contract::Contract as DocsContract;
-use crate::docs::model::Severity as DocsSeverity;
-use crate::docs::scan::scan as scan_docs;
 use narrative_engineering::language::contract::Contract as LanguageContract;
 use narrative_engineering::language::model::Severity as LanguageSeverity;
 use narrative_engineering::language::scan::scan as scan_language;
+use qtcloud_docs_cli::docs::contract::Contract as DocsContract;
+use qtcloud_docs_cli::docs::model::Severity as DocsSeverity;
+use qtcloud_docs_cli::docs::scan::scan as scan_docs;
 
 /// 一条命中：同一个文件、同一条规则、同一种改法，算一条。
 type Key = (String, String, String);

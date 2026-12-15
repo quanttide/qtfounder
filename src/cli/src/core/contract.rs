@@ -1,9 +1,9 @@
 //! 契约定位：各域共用的一段查找，只差四个参数。
 //!
-//! 三个域（docs／asset／agent）共用这一份，原本各抄一份、逻辑逐字相同，
+//! 两个域（asset／agent）共用这一份，原本各抄一份、逻辑逐字相同，
 //! 差异只有域名字符串、一行注释与换行位置——抄写漂移的实样。收敛到这里，
-//! 「用户级兜底放哪层」这类决策只剩一处。（code／write／language 已分别迁至
-//! qtcloud-code、qtcloud-write，那边各自内置了查找与内嵌兜底。）
+//! 「用户级兜底放哪层」这类决策只剩一处。（code／write／language／docs 已分别
+//! 迁至 qtcloud-code、qtcloud-write 与 qtcloud-docs，那边各自内置了查找与内嵌兜底。）
 
 use std::path::{Path, PathBuf};
 

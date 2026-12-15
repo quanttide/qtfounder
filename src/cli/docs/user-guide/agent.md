@@ -99,7 +99,7 @@ execute-collect
 language-govern
   qtfounder audit
   material language
-  qtfounder docs
+  qtcloud-docs docs
 ...
 未覆盖的命令组：agent、asset、code、data、git
 ```

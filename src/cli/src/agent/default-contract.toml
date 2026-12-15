@@ -15,7 +15,7 @@ max_chars = 32
 # 登记过的范围。新范围先写进来，再起名。
 scopes = ["agent", "audit", "design", "docs", "execute", "language", "meta", "skill", "think", "git", "devops", "product"]
 # 这些范围对应 CLI 的命令组：正文里应当出现 `qtfounder <范围>`，否则名与实对不上。
-cli_scopes = ["agent", "asset", "audit", "data", "design", "docs", "execute", "git", "meta", "product", "think"]
+cli_scopes = ["agent", "asset", "audit", "data", "design", "execute", "git", "meta", "product", "think"]
 # 名词化后缀：第二段以它们收尾，说明写成了名词而不是动词。
 noun_suffixes = ["ance", "ence", "ment", "tion", "sion", "ing", "ity", "ness"]
 

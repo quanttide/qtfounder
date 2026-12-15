@@ -15,12 +15,12 @@ use std::path::PathBuf;
 
 use clap::Args;
 
-use crate::docs::contract::Contract as DocsContract;
-use crate::docs::model::Severity as DocsSeverity;
-use crate::docs::scan::scan as scan_docs;
 use narrative_engineering::language::contract::Contract as LanguageContract;
 use narrative_engineering::language::model::Severity as LanguageSeverity;
 use narrative_engineering::language::scan::scan as scan_language;
+use qtcloud_docs_cli::docs::contract::Contract as DocsContract;
+use qtcloud_docs_cli::docs::model::Severity as DocsSeverity;
+use qtcloud_docs_cli::docs::scan::scan as scan_docs;
 
 /// 文字体检：合并两套审计，每期只说一处。
 #[derive(Args, Debug)]

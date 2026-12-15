@@ -1016,12 +1016,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "qtcloud-docs-cli"
+version = "0.1.0-alpha.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ab22d5a6cc13b676e8a88bfdb847ee0b26eeb2fe4c240f1f18c753722e063efc"
+dependencies = [
+ "clap",
+ "regex",
+ "serde",
+ "serde_json",
+ "toml",
+ "walkdir",
+]
+
+[[package]]
 name = "qtfounder-cli"
 version = "0.3.0-alpha.1"
 dependencies = [
  "assert_cmd",
  "clap",
  "narrative-engineering",
+ "qtcloud-docs-cli",
  "quanttide-founder",
  "regex",
  "rusqlite",

@@ -1,13 +1,13 @@
 //! 认知模型：`reflect` 用的词汇、取值域与栏位顺序都在这里，判断层只读它。
 //!
-//! 与 `docs` 的契约同构——一份模型 = 一套关于「怎么想」的语法。
+//! 与各 qtcloud 域的契约同构——一份模型 = 一套关于「怎么想」的语法。
 //! 查找顺序：`--model` → `QTFOUNDER_THINK_MODEL` → 从当前目录逐级往上找
 //! `src/think/default-contract.toml` → `~/.config/qtfounder/think/model.toml` → 内置。
 //!
 //! 内置兜底是刻意的：`reflect` 是记录本，不该因为找不到配置文件就记不了账。
 //! 内置那份与仓库里的 `default-contract.toml` 同源，改模型改文件、重编译即可。
-//! `docs` 的契约没有兜底，因为它判的是别人的东西，口径缺失时宁可停手
-//! （code／language 已迁至 qtcloud-code、qtcloud-write，那边改成了内嵌默认兜底）。
+//! 本仓 `asset`／`agent` 两份契约没有兜底，因为判的是别人的东西，口径缺失时
+//! 宁可停手（code／write／language／docs 已迁出，那边都改成了内嵌默认兜底）。
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

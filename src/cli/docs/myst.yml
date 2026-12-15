@@ -2,12 +2,11 @@
 version: 1
 project:
   title: qtfounder CLI 文档
-  description: docs、think、asset、product、execute、data、infra、agent、git、audit 与 design 十一个子命令的用户指南、开发指南与接口参考（code、write 与 language 已分别迁至 qtcloud-code 与 qtcloud-write）
+  description: think、asset、product、execute、data、infra、agent、git、audit 与 design 十个子命令的用户指南、开发指南与接口参考（code、write、language 与 docs 已分别迁至 qtcloud-code、qtcloud-write 与 qtcloud-docs）
   toc:
     - file: index.md
     - title: 用户指南
       children:
-        - file: user-guide/docs.md
         - file: user-guide/think.md
         - file: user-guide/asset.md
         - file: user-guide/product.md
@@ -28,7 +27,6 @@ project:
         - file: dev-guide/docs/index.md
     - title: 接口参考
       children:
-        - file: api-reference/docs.md
         - file: api-reference/think.md
         - file: api-reference/product.md
         - file: api-reference/execute.md
