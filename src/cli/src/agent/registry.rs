@@ -46,7 +46,7 @@ mod tests {
     }
 
     #[test]
-    fn 嵌入清单只有八条() {
+    fn 嵌入清单只有六条() {
         let ids: Vec<&str> = super::all().iter().map(|entry| entry.id).collect();
         if ids.is_empty() {
             return;
@@ -54,8 +54,6 @@ mod tests {
         assert_eq!(
             ids,
             vec![
-                "code-reflect",
-                "code-review",
                 "design-review",
                 "execute-collect",
                 "language-govern",
@@ -63,7 +61,7 @@ mod tests {
                 "product-organize",
                 "think-reflect",
             ],
-            "随 CLI 发布的 Skill 应当只有这八条"
+            "随 CLI 发布的 Skill 应当只有这六条"
         );
     }
 }

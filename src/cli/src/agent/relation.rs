@@ -158,6 +158,6 @@ mod tests {
         let commands = vec!["qtfounder asset axiom".to_string()];
         let missing = uncovered(&contract, &commands);
         assert!(!missing.contains(&"asset".to_string()));
-        assert!(missing.contains(&"code".to_string()));
+        assert!(missing.contains(&"docs".to_string()));
     }
 }

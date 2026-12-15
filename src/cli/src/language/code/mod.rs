@@ -1,8 +1,8 @@
 //! `language` 的编程语言侧：判代码的**语言学特点**（命名、句法、语篇、语用四层）。
 //!
 //! 与自然语言侧（`language` 根下的六层）对称：那边判 prose，这边判 code。判断层只认
-//! [`Facts`]，加语言不改这里。解析在 `crate::code::extract`（一份提取器管多语言），
-//! 阈值在 `crate::code::rules`（同一份软件工程契约）——本模块只做编排与判断。
+//! [`Facts`]，加语言不改这里。解析在 `qtcloud_code_cli::assess::extract`（一份提取器管多语言），
+//! 阈值在 `qtcloud_code_cli::assess::rules`（同一份软件工程契约）——本模块只做编排与判断。
 //!
 //! 四层见 `docs/user-guide/code.md`；它们回答的是「下一个维护者能不能看懂」，
 //! 不是「功能对不对」——功能归 `code review`。
@@ -21,9 +21,9 @@ use std::path::{Path, PathBuf};
 
 use walkdir::WalkDir;
 
-use crate::code::extract;
-use crate::code::rules::Rules;
 use model::{Finding, Layer};
+use qtcloud_code_cli::assess::extract;
+use qtcloud_code_cli::assess::rules::Rules;
 
 /// 走完整个目录：返回（命中，解析失败的文件）。
 ///

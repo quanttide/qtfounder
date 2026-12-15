@@ -6,8 +6,8 @@
 //! 靠语法树自己判会漏掉 derive 与 trait 方法这两种用法（实测过），重复做更差。
 
 use super::model::{Finding, Layer, Principle};
-use crate::code::ir::Facts;
-use crate::code::rules::Rules;
+use qtcloud_code_cli::assess::ir::Facts;
+use qtcloud_code_cli::assess::rules::Rules;
 
 pub fn check(facts: &Facts, path: &str, rules: &Rules) -> Vec<Finding> {
     let config = &rules.module;

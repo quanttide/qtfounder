@@ -4,8 +4,8 @@
 //! 这一层只读 [`Facts`]。
 
 use super::model::{Finding, Layer, Principle};
-use crate::code::ir::{Facts, FunctionFacts};
-use crate::code::rules::Rules;
+use qtcloud_code_cli::assess::ir::{Facts, FunctionFacts};
+use qtcloud_code_cli::assess::rules::Rules;
 
 fn function_findings(function: &FunctionFacts, path: &str, rules: &Rules) -> Vec<Finding> {
     let config = &rules.syntax;

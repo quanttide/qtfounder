@@ -352,7 +352,7 @@ pub fn run_language(args: &LanguageArgs) -> Result<i32, String> {
 
     // 编程语言侧：目标里有代码文件时才并跑四层，用 code 契约。自然语言侧不加载它。
     let code_findings = if code::has_code_files(&args.root) {
-        let code_rules = crate::code::rules::Rules::load(None)?;
+        let code_rules = qtcloud_code_cli::assess::rules::Rules::load(None)?;
         let layers = code::wanted_layers(&[]);
         let (cf, cbroken) = code::collect(&args.root, &code_rules, &layers);
         for (path, why) in &cbroken {

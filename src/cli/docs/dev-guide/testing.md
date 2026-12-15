@@ -8,7 +8,7 @@ cargo test language::      # 只跑语言侧
 cargo test -- --nocapture  # 看输出
 ```
 
-当前规模：`code` 侧二十四例，`language` 侧四十一例。
+当前规模：`language` 侧五十五例。
 
 ## 二、三类测试，各有各的活
 
@@ -39,4 +39,4 @@ let path = dir.join(format!("sample-{}.md", COUNTER.fetch_add(1, Ordering::Relax
 
 ## 五、测试文件不适用「顶层定义过多」
 
-`tests.rs` 里一屏二十个 `#[test]` 是正常的。`code` 对测试文件豁免这一条，否则每加一条测试都要跟工具吵架。
+`tests.rs` 里一屏二十个 `#[test]` 是正常的——测试文件不是被审对象，检查别跟测试吵架。

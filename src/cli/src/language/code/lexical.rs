@@ -6,8 +6,8 @@
 use std::collections::HashSet;
 
 use super::model::{Finding, Layer, Principle};
-use crate::code::ir::{BindingFacts, Facts};
-use crate::code::rules::Rules;
+use qtcloud_code_cli::assess::ir::{BindingFacts, Facts};
+use qtcloud_code_cli::assess::rules::Rules;
 
 /// 初始化构造器归到哪一类形状：判名实不符用。
 fn shape_class(shape: &str) -> Option<&'static str> {

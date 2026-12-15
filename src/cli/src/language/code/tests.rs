@@ -1,12 +1,12 @@
 //! 四层验收标准的证伪测试：每层能报什么、放行什么，两个语言提取器给出一致结论。
 //!
-//! 解析在 `crate::code::extract`，判断在这四层；这份测的是「同一份事实，判断层的结论」。
+//! 解析在 `qtcloud_code_cli::assess::extract`，判断在这四层；这份测的是「同一份事实，判断层的结论」。
 
 use super::model::Layer;
 use super::{lexical, module, pragmatic, syntax};
-use crate::code::extract::{python, rust_lang, specs, tree_sitter_extractor};
-use crate::code::ir::Facts;
-use crate::code::rules::Rules;
+use qtcloud_code_cli::assess::extract::{python, rust_lang, specs, tree_sitter_extractor};
+use qtcloud_code_cli::assess::ir::Facts;
+use qtcloud_code_cli::assess::rules::Rules;
 
 fn facts_rs(source: &str) -> Facts {
     rust_lang::extract(source).expect("Rust 样本必须是合法源码")
@@ -17,7 +17,8 @@ fn facts_py(source: &str) -> Facts {
 }
 
 fn kinds(facts: &Facts, layer: Layer) -> Vec<&'static str> {
-    let rules = Rules::load(None).expect("仓里应能找到默认契约：确认 src/code/default-contract.toml 在，或设 QTFOUNDER_CODE_CONTRACT");
+    let rules = Rules::load(None)
+        .expect("仓里应能找到默认契约：确认 qtcloud-code 的默认契约在，或设 QTCLOUD_CODE_CONTRACT");
     kinds_with(facts, layer, &rules)
 }
 
@@ -331,7 +332,8 @@ fn five_languages_agree_on_the_same_defect() {
 
 #[test]
 fn contract_is_a_real_file_on_disk() {
-    let rules = Rules::load(None).expect("仓里应能找到默认契约：确认 src/code/default-contract.toml 在，或设 QTFOUNDER_CODE_CONTRACT");
+    let rules = Rules::load(None)
+        .expect("仓里应能找到默认契约：确认 qtcloud-code 的默认契约在，或设 QTCLOUD_CODE_CONTRACT");
     assert_eq!(rules.syntax.max_depth, 3);
     assert!(rules.lexical.abbreviations.contains_key("ctx"));
     assert!(rules.lexical.whitelist.iter().any(|item| item == "tz"));
@@ -341,7 +343,7 @@ fn contract_is_a_real_file_on_disk() {
 fn uninformative_names_come_from_contract() {
     let facts = facts_rs("fn handle() {}\n");
     let mut rules = Rules::load(None)
-        .expect("仓里应能找到默认契约：确认 src/code/default-contract.toml 在，或设 QTFOUNDER_CODE_CONTRACT");
+        .expect("仓里应能找到默认契约：确认 qtcloud-code 的默认契约在，或设 QTCLOUD_CODE_CONTRACT");
     assert!(
         kinds_with(&facts, Layer::Pragmatic, &rules).contains(&"uninformative_name"),
         "默认契约里的词表应先命中"
@@ -358,7 +360,8 @@ fn a_changed_contract_changes_the_verdict() {
     // 把嵌套阈值放到 10，同一份代码就不该再报深嵌套——证明「只改配置就能改行为」
     let source = "fn f(a: bool, b: bool, c: bool, d: bool) -> u32 {\n    if a {\n        if b {\n            if c {\n                if d {\n                    return 1;\n                }\n            }\n        }\n    }\n    0\n}\n";
     let facts = facts_rs(source);
-    let mut rules = Rules::load(None).expect("仓里应能找到默认契约：确认 src/code/default-contract.toml 在，或设 QTFOUNDER_CODE_CONTRACT");
+    let mut rules = Rules::load(None)
+        .expect("仓里应能找到默认契约：确认 qtcloud-code 的默认契约在，或设 QTCLOUD_CODE_CONTRACT");
     assert!(kinds_with(&facts, Layer::Syntax, &rules).contains(&"deep_nesting"));
     rules.syntax.max_depth = 10;
     assert!(!kinds_with(&facts, Layer::Syntax, &rules).contains(&"deep_nesting"));

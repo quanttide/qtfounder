@@ -12,10 +12,8 @@ const CONTRACT: &str = concat!(
     "/src/agent/default-contract.toml"
 );
 
-/// 随二进制发布的八条，与 `registry` 的单元测试同一份名单。
-const PUBLISHED: [&str; 8] = [
-    "code-reflect",
-    "code-review",
+/// 随二进制发布的六条，与 `registry` 的单元测试同一份名单。
+const PUBLISHED: [&str; 6] = [
     "design-review",
     "execute-collect",
     "language-govern",
@@ -117,7 +115,7 @@ fn 顶层有命令且装skill并入agent() {
     let output = run(temp.path(), &["--help"]);
     assert_eq!(output.code, 0, "{}", output.stderr);
     for name in [
-        "code", "language", "docs", "think", "product", "agent", "git", "audit", "design",
+        "language", "docs", "think", "product", "agent", "git", "audit", "design",
     ] {
         assert!(
             output.stdout.contains(name),
@@ -164,7 +162,7 @@ fn 版本号与包一致() {
 // ---------- list / check ----------
 
 #[test]
-fn 列出的八条都未装且不建目录() {
+fn 列出的六条都未装且不建目录() {
     let temp = TempRoot::new("list-missing");
     let root = temp.path().join("repo");
     let output = run(
@@ -225,7 +223,7 @@ fn 装完之后检查通过() {
         &["agent", "skill", "install", "--root", root_arg],
     );
     assert_eq!(install.code, 0, "{}", install.stderr);
-    assert!(install.stdout.contains("装了 8 个"), "{}", install.stdout);
+    assert!(install.stdout.contains("装了 6 个"), "{}", install.stdout);
     for id in PUBLISHED {
         assert!(
             root.join(".agents/skills")

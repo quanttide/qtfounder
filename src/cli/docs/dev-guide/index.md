@@ -4,7 +4,7 @@
 
 ## 通用
 
-- [架构](architecture.md)：五段流水，为什么 `code` 要 IR 而 `language` 不要。
+- [架构](architecture.md)：五段流水，为什么代码侧要 IR 而 `language` 不要（代码侧已随 `code` 迁至 qtcloud-code）。
 - [加一条验收标准](adding-a-check.md)：一条检查住在四处，另加三种不该加的验收标准。
 - [测试](testing.md)：真样本、反样本、契约可变，以及并行测试的临时文件坑。
 - [本地与云端](local-and-cloud.md)：本地程序跟着平台模型适配，不写兼容层；为什么 `infra` 不校验事件名、不解析周期串、无人听的事件不报错。
@@ -14,10 +14,6 @@
 ## 文档审计
 
 - [文档审计](docs/index.md)：为什么是 linter 而不是统计器，已有的表格层缺什么。
-
-## `code` 模块
-
-- [加一门语言](code/adding-a-language.md)：只写一份配置，`判断层`一行不改。
 
 ## `language` 模块
 
