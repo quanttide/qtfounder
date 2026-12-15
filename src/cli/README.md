@@ -1,6 +1,6 @@
 # qtfounder-cli
 
-量潮创始人 CLI 工具。十四个子命令分两组：查与审的是 `code` 查源码、`language` 查文字、`docs` 查文档结构、`audit` 出体检报告、`design` 走查界面交付物的字号与主按钮。（表达审计 `write` 已迁至 qtcloud-write 的 `material write`。）
+量潮创始人 CLI 工具。十三个子命令分两组：查与审的是 `code` 查源码、`language` 查文字、`docs` 查文档结构、`audit` 出体检报告、`design` 走查界面交付物的字号与主按钮。（表达审计 `write` 已迁至 qtcloud-write 的 `material write`。）
 
 管创始人日常的是 `think` 管认知（含负载诊断与反思记录）、`asset` 看资产契约、清单、关系与维护规则、`execute` 收待办并抽一件、`data` 管标注规则、任务包与结果、`product` 记需求差、`infra` 管订阅登记与派发、`agent` 装 Skill、查写法与看命令关系、`git` 管钩子配置。
 
