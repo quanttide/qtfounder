@@ -31,7 +31,6 @@ struct Cli {
 /// 子命令注册表：新功能在这里加一个枚举分支。
 #[derive(Subcommand)]
 enum CliCommand {
-    /// 代码两道：reflect 任务后反思、review 功能审查
     /// 语言检查：落点、术语、数字、句法、语用六层
     Language(language::LanguageArgs),
     /// 文档审计：表格、列表与密度三层；format 数格式元素，check 比对技能索引
