@@ -78,6 +78,14 @@ func TestJWTAuth(t *testing.T) {
 		}
 	})
 
+	t.Run("/version 免鉴权（发版验收回读）", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		auth.ServeHTTP(rec, newRequest("/version", ""))
+		if rec.Code != http.StatusOK {
+			t.Errorf("code = %d, want 200", rec.Code)
+		}
+	})
+
 	t.Run("缺少令牌返回 401", func(t *testing.T) {
 		rec := httptest.NewRecorder()
 		auth.ServeHTTP(rec, newRequest("/chapters", ""))

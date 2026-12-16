@@ -66,7 +66,7 @@ resource "alicloud_fcv3_trigger" "http" {
       jwks        = jsondecode(file("${path.module}/jwks.json"))
       tokenLookup = "header:Authorization:Bearer "
       claimPassBy = "query::"
-      whitelist   = ["/healthz"]
+      whitelist   = ["/healthz", "/version"]
     }
   })
 }

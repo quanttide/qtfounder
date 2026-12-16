@@ -25,6 +25,16 @@
 - 列表端点在无数据时返回 `[]` 而非 `null`：nil 切片经 json 编码成 `null`，线上 `/memory` 数据源目录对不上恒为空表，`null` 击穿客户端数组假设（lite H5 因此白屏）；补空数据源测试
 - CORS 预检 OPTIONS 在鉴权前短路返回 204（`Preflight` 中间件）：浏览器规范要求预检 2xx，此前预检落到应用层 401，跨端页面（lite H5）会被判网络错误；`Access-Control-*` 响应头由 FC 网关补
 
+## [0.1.0-alpha.1] - 2026-12-16
+
+### Added
+
+- `GET /version`：返回 provider 版本号（`internal/version/version.go`），与 `provider/v*` tag、本 CHANGELOG 小节号三者逐字对齐；只吐版本号不含数据，与 `/healthz` 同级免鉴权（应用层 `JWTAuth` 与 FC 触发器 whitelist 两处同步）
+
+### Changed
+
+- 发版方式改为 tag 触发：`deploy-provider.yml` 从 `main` 分支 push 改为 `provider/v*` tag 触发，不再在 main 上推代码时自动上线；流水线新增质量门禁（`go build` / `vet` / `test`）与「tag 号 == `version.go`」校验，版本号对不上不发包
+
 ## [0.1.0] - 2026-08-15
 
 ### Added

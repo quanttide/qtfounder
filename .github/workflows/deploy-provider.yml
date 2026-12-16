@@ -1,6 +1,10 @@
 # 部署 provider（custom.debian12 + ZIP 代码包，无 Docker/镜像仓库依赖）：
 # Go 静态编译 bootstrap → 打 ZIP（含 fiction/memory 数据快照）→ 上传 OSS → terraform apply 部署 FC。
 #
+# 发版＝打 `provider/v<版本>` tag（main 上推代码不再自动上线，发版是验收之后的独立一步）；
+# 前置：版本号三处对齐（tag 号、internal/version/version.go、CHANGELOG 最新小节号）。
+# workflow_dispatch 仅供手工重发同一提交。
+#
 # 参考 qtcloud-asset deploy-provider 模式。
 #
 # 所需 GitHub secrets（仓库级）：
@@ -12,11 +16,8 @@ name: Deploy Provider
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - 'src/provider/**'
-      - 'manifests/terraform/**'
-      - '.github/workflows/deploy-provider.yml'
+    tags:
+      - 'provider/v*'
 
 concurrency:
   group: deploy-provider
@@ -57,6 +58,24 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.26'
+
+      # 质量门禁：过不了就不发包、更不碰线上
+      - name: Test provider
+        working-directory: src/provider
+        run: |
+          go build ./...
+          go vet ./...
+          go test ./...
+
+      # 版本号三处逐字对齐：tag 号 == internal/version/version.go == CHANGELOG 最新小节号
+      - name: Check version matches tag
+        if: startsWith(github.ref, 'refs/tags/provider/v')
+        run: |
+          tag_version="${GITHUB_REF_NAME#provider/v}"
+          file_version="$(sed -n 's/^var Version = "\(.*\)"$/\1/p' src/provider/internal/version/version.go)"
+          echo "tag=$tag_version version.go=$file_version"
+          test -n "$file_version"
+          test "$tag_version" = "$file_version"
 
       - name: Build bootstrap & Package ZIP
         run: |

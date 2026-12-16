@@ -4,11 +4,13 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/creative"
+	"github.com/quanttide-founder/qtfounder-provider/internal/version"
 )
 
 func main() {
@@ -28,6 +30,12 @@ func main() {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	})
+	// /version 免鉴权：发版验收靠它比对线上版本与 tag，线上回读不该先发一枚令牌。
+	mux.HandleFunc("GET /version", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = fmt.Fprintf(w, `{"version":%q}`, version.Version)
 	})
 
 	pub, err := creative.PublicKeyFromEnv()

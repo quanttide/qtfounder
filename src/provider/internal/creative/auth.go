@@ -19,9 +19,11 @@ import (
 // 客户端通过 Authorization: Bearer <JWT> 携带令牌（cmd/mint 用本机私钥签发，公钥随部署注入）；
 // pub 为 nil（环境变量 QTFOUNDER_JWT_PUBLIC_KEY 未设置）时不启用鉴权，即本地开发模式。
 // /healthz 免鉴权：FC 健康检查期望 2xx，应用层拦截会导致实例无法就绪。
+// /version 同样免鉴权（只吐版本号，不含数据）：发版验收要靠它回读线上版本，
+// 免验名单与 FC 触发器 whitelist 两处必须同步，漏一处线上就是 400。
 func JWTAuth(next http.Handler, pub *rsa.PublicKey) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if pub == nil || r.URL.Path == "/healthz" {
+		if pub == nil || r.URL.Path == "/healthz" || r.URL.Path == "/version" {
 			next.ServeHTTP(w, r)
 			return
 		}

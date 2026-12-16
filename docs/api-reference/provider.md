@@ -23,7 +23,7 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/chapters
 
 - 只认 `Authorization` 头，`?key=` 查询参数不再放行（URL 会把密钥带进日志与历史）；
 - 令牌必须带 `exp`，签名算法钉死 RS256，过期或换算法一律 401；
-- `GET /healthz` 免验（FC 健康检查与探活）；
+- `GET /healthz` 与 `GET /version` 免验（探活与发版验收，只吐状态与版本号，不含数据）；
 - 本地未设置 `QTFOUNDER_JWT_PUBLIC_KEY` 时不启用鉴权，仅限本地开发。
 
 ## 端点
@@ -35,6 +35,15 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/chapters
 **响应**：
 ```json
 {"status": "ok"}
+```
+
+### GET /version
+
+发版本号，免鉴权。取值来自 `internal/version/version.go`，与触发部署的 `provider/v*` tag、`src/provider/CHANGELOG.md` 最新小节号逐字相同——上线验收靠它比对线上与 tag。
+
+**响应**：
+```json
+{"version": "0.1.0-alpha.1"}
 ```
 
 ### GET /chapters
