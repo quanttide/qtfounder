@@ -16,6 +16,12 @@ variable "environment" {
   default     = "prod"
 }
 
+variable "api_base_url" {
+  description = "API 网关基址，身份云从它派生（<<base>>/qtcloud-auth）"
+  type        = string
+  default     = "https://api.quanttide.com"
+}
+
 variable "code_bucket" {
   description = "ZIP 代码包所在 OSS 桶（FC custom runtime）"
   type        = string

@@ -22,7 +22,7 @@
 |------|------|------|
 | `src/site/` | React + Vite | 创始人官网 |
 | `src/studio/` | Flutter | 创始人工作台（重建中） |
-| `src/provider/` | Go | **待删除**：创作数据 API，fiction/memory 架构已废弃 |
+| `src/provider/` | Go | 账号服务：`/me` 回查身份云 qtcloud-auth；旧创作数据接口与自签 JWT 已清空 |
 | `src/lite/` | Taro + React + TS | 微信小程序 |
 | `src/cli/` | Rust | CLI：14 个命令组，`cli/v0.1.0`，随发 11 条 Skill |
 

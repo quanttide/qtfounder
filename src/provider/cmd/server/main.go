@@ -1,57 +1,49 @@
-// qtfounder provider：量潮创始人工作台服务端（创作数据 API）
-// 数据源：fiction + memory（环境变量 QTFOUNDER_FICTION_PATH / QTFOUNDER_MEMORY_PATH，与 Studio 一致）
-// 鉴权：Authorization: Bearer <JWT>（RS256，公钥 QTFOUNDER_JWT_PUBLIC_KEY 注入，/healthz 免验）
+// qtfounder provider：量潮创始人工作台服务端。
+//
+// 对外只剩三件：GET /healthz（探活）、GET /version（发版验收）、GET /me（账号）。
+// 创作数据接口（/chapters、/chapters/{id}、/memory）与自签 JWT 鉴权已删除：
+// fiction/memory 数据源架构作废，账号改由身份云 qtcloud-auth 担当。
 package main
 
 import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 
-	"github.com/quanttide-founder/qtfounder-provider/internal/creative"
+	"github.com/quanttide-founder/qtfounder-provider/internal/config"
+	"github.com/quanttide-founder/qtfounder-provider/internal/handler"
+	"github.com/quanttide-founder/qtfounder-provider/internal/middleware"
 	"github.com/quanttide-founder/qtfounder-provider/internal/version"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 func main() {
-	fictionPath := os.Getenv("QTFOUNDER_FICTION_PATH")
-	memoryPath := os.Getenv("QTFOUNDER_MEMORY_PATH")
-	if fictionPath == "" || memoryPath == "" {
-		log.Fatal("请设置 QTFOUNDER_FICTION_PATH 和 QTFOUNDER_MEMORY_PATH（见 README）")
+	cfg := config.Load()
+	log.Printf("qtfounder-provider listening on %s (auth=%s, version=%s)", cfg.Addr, cfg.AuthBase(), version.Version)
+	if err := http.ListenAndServe(cfg.Addr, middleware.Preflight(buildRouter(cfg))); err != nil {
+		log.Fatalf("server: %v", err)
 	}
+}
 
-	repo := creative.NewRepository(fictionPath, memoryPath)
-	h := creative.NewHandler(repo)
-
+// buildRouter 组装路由。身份只有一个上游：qtcloud-auth（<API_BASE_URL>/qtcloud-auth）。
+func buildRouter(cfg *config.Config) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /chapters", h.ListChapters)
-	mux.HandleFunc("GET /chapters/{id}", h.GetChapter)
-	mux.HandleFunc("GET /memory", h.ListMemoryDocs)
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+
+	// 探活：FC 健康检查探它，必须 2xx 且不依赖任何上游
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
-	// /version 免鉴权：发版验收靠它比对线上版本与 tag，线上回读不该先发一枚令牌。
-	mux.HandleFunc("GET /version", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
+
+	// 发版验收：取值来自 internal/version，与 provider/v* tag、CHANGELOG 小节号逐字对齐
+	mux.HandleFunc("GET /version", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		_, _ = fmt.Fprintf(w, `{"version":%q}`, version.Version)
 	})
 
-	pub, err := creative.PublicKeyFromEnv()
-	if err != nil {
-		log.Fatal(err)
-	}
-	if pub == nil {
-		log.Print("QTFOUNDER_JWT_PUBLIC_KEY 未设置：鉴权未启用（仅限本地开发）")
-	}
+	// 账号：一律回查身份云，本服务不判身份
+	mux.HandleFunc("GET /me", handler.NewMeHandler(identity.New(cfg.AuthBase())).ServeHTTP)
 
-	addr := os.Getenv("QTFOUNDER_ADDR")
-	if addr == "" {
-		addr = ":8080"
-	}
-	log.Printf("qtfounder provider listening on %s (fiction=%s, memory=%s)", addr, fictionPath, memoryPath)
-	if err := http.ListenAndServe(addr, creative.Preflight(creative.JWTAuth(mux, pub))); err != nil {
-		log.Fatal(err)
-	}
+	return mux
 }

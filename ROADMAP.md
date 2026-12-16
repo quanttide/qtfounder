@@ -24,7 +24,7 @@
 |---|---|---|
 | `src/cli/` | Rust，十组命令（agent、asset、audit、data、design、execute、git、infra、product、think），`cli/v0.1.0` | 差在能力继续外迁，壳不动 |
 | `src/studio/` | Flutter，`lib/asset`（资产抽查）、`lib/data`（标注规则）、`lib/meta` | 三块都是 fiction/memory 那套建的，按桌面端重设 |
-| `src/provider/` | Go，只有 chapters、memory 两条 API 与 RS256 JWT 鉴权 | 数据源已废弃，整模块待删，共用计算从零起 |
+| `src/provider/` | Go，只剩 `/healthz`、`/version` 与 `/me`（账号回查身份云 qtcloud-auth），`provider/v0.1.0-alpha.2` | 共用计算（模型调用、数据读写、任务编排）一条接口都还没开 |
 | `src/lite/` | Taro，小程序与 H5 各一版；纯静态，`src/data/ideas.ts`、`goals.ts` 手写；接 provider 那套已撤 | 对话入口一次都还没走过 |
 | `src/site/` | React + Vite 官网，`data/works.ts`、`streams.ts`、`activities.ts` 三份创作数据 | 创作数据待删，只留公开信息 |
 
@@ -32,7 +32,7 @@
 
 清空是阶段二的前置：provider 不删完，共用计算就会从废弃的 chapters、memory 接口上长出来。
 
-- [ ] 删 `src/provider/` 的 fiction/memory 面：chapters、memory 两条 API，`QTFOUNDER_FICTION_PATH`、`QTFOUNDER_MEMORY_PATH` 两个环境变量契约，连同只为它服务的 `cmd/mint`
+- [x] 删 `src/provider/` 的 fiction/memory 面：chapters、memory 两条 API，`QTFOUNDER_FICTION_PATH`、`QTFOUNDER_MEMORY_PATH` 两个环境变量契约，连同只为它服务的 `cmd/mint`（`provider/v0.1.0-alpha.2` 完成；自签 RS256 JWT 双层鉴权同步退役，账号改接身份云 qtcloud-auth）
 - [ ] 删 `src/site/` 三份创作数据文件与消费它们的页面（`App.tsx`、`pages/WorkDetail.tsx`）
 - [ ] `src/studio/` 三块旧模块处置：移 qtcloud 后清空（见「迁移」节），或先只留入口（照 2026-10-17 归档的先例）
 - [ ] `docs/` 五篇清掉 fiction/memory 段，目录按新定位重排（user-guide 按端位分篇）
@@ -42,7 +42,7 @@
 ## 阶段二：provider 立起来做共用后台计算
 
 - [ ] 定接口面：端位往 provider 要什么。先只分三类——模型调用、数据读写、任务编排——每类只开一条接口。三类没分完之前不写抽象层
-- [ ] 重起 `src/provider/`：`/healthz` 加第一条真实接口，鉴权沿用 RS256 JWT（FC 触发器与应用层双层校验已有先例）
+- [ ] 重起 `src/provider/`：在 `/healthz`、`/version` 之外开第一条共用计算接口（`/me` 账号接口已通，鉴权接身份云 qtcloud-auth，不再自签 JWT）
 - [ ] 任一端位接第一条真链路：lite 或 cli 先跑通，另一端口径照它
 - [ ] 部署链路照旧（FC + 现有 workflow），不新开一套
 

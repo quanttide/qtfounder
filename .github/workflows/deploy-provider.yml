@@ -1,5 +1,5 @@
 # 部署 provider（custom.debian12 + ZIP 代码包，无 Docker/镜像仓库依赖）：
-# Go 静态编译 bootstrap → 打 ZIP（含 fiction/memory 数据快照）→ 上传 OSS → terraform apply 部署 FC。
+# Go 静态编译 bootstrap → 打 ZIP（纯二进制，已无数据快照）→ 上传 OSS → terraform apply 部署 FC。
 #
 # 发版＝打 `provider/v<版本>` tag（main 上推代码不再自动上线，发版是验收之后的独立一步）；
 # 前置：版本号三处对齐（tag 号、internal/version/version.go、CHANGELOG 最新小节号）。
@@ -9,7 +9,7 @@
 #
 # 所需 GitHub secrets（仓库级）：
 #   - ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET：RAM 用户 AccessKey（OSS 上传 + terraform）
-# JWT 鉴权不占仓库 secret：公钥在 manifests/terraform/（jwt_public_key.pem、jwks.json），私钥只留本机供 cmd/mint 签发。
+# 账号体系接身份云 qtcloud-auth，本仓不持任何密钥：不存在 JWT 公私钥、也不需读数据仓。
 
 name: Deploy Provider
 
@@ -41,19 +41,6 @@ jobs:
       - name: Checkout qtfounder
         uses: actions/checkout@v4
 
-      # 数据源快照打入 ZIP（同组织私有仓库，GITHUB_TOKEN 需组织授权可读）
-      - name: Checkout fiction
-        uses: actions/checkout@v4
-        with:
-          repository: quanttide/quanttide-fiction-of-founder
-          path: data/fiction
-
-      - name: Checkout memory
-        uses: actions/checkout@v4
-        with:
-          repository: quanttide/quanttide-context-of-founder
-          path: data/memory
-
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
@@ -83,9 +70,8 @@ jobs:
           cd src/provider
           GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../../build/provider/bootstrap ./cmd/server
           cd ../..
-          cp -r data build/provider/data
           cd build/provider
-          zip -qr ../qtfounder-provider-go-linux-amd64.zip bootstrap data
+          zip -qr ../qtfounder-provider-go-linux-amd64.zip bootstrap
 
       - name: Upload package to OSS
         env:

@@ -25,6 +25,26 @@
 - 列表端点在无数据时返回 `[]` 而非 `null`：nil 切片经 json 编码成 `null`，线上 `/memory` 数据源目录对不上恒为空表，`null` 击穿客户端数组假设（lite H5 因此白屏）；补空数据源测试
 - CORS 预检 OPTIONS 在鉴权前短路返回 204（`Preflight` 中间件）：浏览器规范要求预检 2xx，此前预检落到应用层 401，跨端页面（lite H5）会被判网络错误；`Access-Control-*` 响应头由 FC 网关补
 
+## [0.1.0-alpha.2] - 2026-12-16
+
+### Added
+
+- `GET /me` 账号接口：把请求头 `Authorization` 原样交给身份云 `qtcloud-auth`（`<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo`，走 `quanttide-auth-toolkit` 的 `pkg/identity`），成功返回账号整份字段；身份判定不本地化，不解析 JWT、不验签、不缓存（撤销要即时生效）
+- 失败口径统一按 toolkit 换算：`token_revoked` / `token_expired` / `authorization_required` 三类 401 各带 `WWW-Authenticate` 挑战头，其余（含上游不可用、回包无 `sub`）一律 502 `auth_upstream_unavailable`，绝不放行
+- 配置只留两项：`QTFOUNDER_ADDR`、`QTFOUNDER_API_BASE_URL`（默认 `https://api.quanttide.com`，身份云从它派生，是唯一上游）
+
+### Removed
+
+- 创作数据接口全部下线：`GET /chapters`、`GET /chapters/{id}`、`GET /memory` 与 `internal/creative` 整个包（数据源 fiction/memory 架构作废，两条路径在当前数据仓里也早已读不到）
+- 自签 RS256 JWT 鉴权整套退役：应用层 `JWTAuth` 中间件、`cmd/mint` 签发工具、`manifests/terraform/{jwks.json,jwt_public_key.pem}`、`QTFOUNDER_JWT_PUBLIC_KEY` 环境变量；FC 触发器由 `authType=jwt` 改 `anonymous`（身份判定全在应用层回查身份云，边上再验一遍会把身份云的令牌当陌生凭据拦掉）
+- 数据源契约与快照：`QTFOUNDER_FICTION_PATH`、`QTFOUNDER_MEMORY_PATH` 两个环境变量，以及部署 workflow 里 checkout fiction/memory 两仓、把数据打进 ZIP 的步骤（包内只剩 `bootstrap`）；Dockerfile 同步去掉数据拷贝
+
+### Changed
+
+- 代码结构按同族 provider 重排：`internal/config`（配置与 `AuthBase`）、`internal/handler`（`MeHandler` 与 `WriteJSON`）、`internal/middleware`（`Preflight` CORS 预检）、`internal/version`
+- 依赖新增 `github.com/quanttide/quanttide-auth-toolkit/packages/go v0.1.1`，Go 版本要求随之到 `1.26.4`
+- 镜像/包体与 FC 环境变量同步收敛；`GET /healthz`（探活）与 `GET /version`（发版验收）保持不变
+
 ## [0.1.0-alpha.1] - 2026-12-16
 
 ### Added

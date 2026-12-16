@@ -1,3 +1,5 @@
 module github.com/quanttide-founder/qtfounder-provider
 
-go 1.26
+go 1.26.4
+
+require github.com/quanttide/quanttide-auth-toolkit/packages/go v0.1.1

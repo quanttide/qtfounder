@@ -4,23 +4,22 @@ qtfounder 的接口目前只有 Provider API 一类：
 
 ## Provider API（HTTP 服务）
 
-`src/provider/`（Go）——创作数据服务，供 Studio Web 端与外部调用方读取 fiction/memory 数据。
+`src/provider/`（Go）——账号服务：把请求头里的凭据交由身份云 `qtcloud-auth` 回查，返回当前账号。创作数据接口（`/chapters`、`/chapters/{id}`、`/memory`）已在 `0.1.0-alpha.2` 删除。
 
 | 端点 | 说明 |
 |------|------|
 | `GET /healthz` | 健康检查（免鉴权） |
 | `GET /version` | 发版本号（免鉴权，与 `provider/v*` tag 逐字对齐） |
-| `GET /chapters` | 改稿章节列表（fiction/职场言情/4_改稿） |
-| `GET /chapters/{id}` | 章节详情（正文内容） |
-| `GET /memory` | memory 文档列表（journal/ + handbook/） |
+| `GET /me` | 当前账号（把 `Authorization` 交身份云回查） |
 
-除 `GET /healthz` 与 `GET /version` 外一律要求 `Authorization: Bearer <JWT>`（双层校验：FC 触发器 + 应用层），令牌用 `src/provider` 的 `cmd/mint` 签发。
+`GET /healthz` 与 `GET /version` 免鉴权，其余一律要 `Authorization: Bearer <token>`。身份判定不本地化：令牌向身份云领取，本服务不签令牌、不存密钥、不缓存。
 
 详细定义见 [provider.md](provider.md)。
 
-## 数据源
+## 身份与数据源
 
-fiction + memory（环境变量 `QTFOUNDER_FICTION_PATH` / `QTFOUNDER_MEMORY_PATH`）。
+- 身份：身份云 `qtcloud-auth`（`<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo`，唯一上游）
+- 数据源：已无。fiction/memory 两个环境变量契约随创作数据接口一并删除
 
 ## CLI（命令行）
 
