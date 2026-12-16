@@ -7,6 +7,8 @@
 - 链接指向：`src/cli/docs/dev-guide/index.md` 的实现任务清单改指 `../../ROADMAP.md`（原 `../ROADMAP.md` 落在 docs/），`src/cli/skills/code-reflect/SKILL.md` 的路线图维护手册链接按实际层级改到 `docs/handbook/work/roadmap-maintenance.md`
 ### Added
 
+- 仓根新增 `ROADMAP.md`：qtfounder 重新定位的整体计划——五个端位各对一个参照物（cli 对 Hermes 的 CLI、studio 对桌面端、provider 对共用后台计算、lite 对微信飞书对话接口、site 只展示公开信息），分四阶段；各端任务仍在 `src/<端>/ROADMAP.md`；原 `docs/dev-guide/roadmap.md` 删除，内容并入仓根
+
 - qtfounder-lite 发布加固（`lite/v0.1.0-alpha.5`）：产物全量 `no-cache`（文件名无 hash，长缓存会把旧代码钉在浏览器里一年，首屏因此一直打到旧 provider）、桶补静态托管兜底、标题改「量潮创始人 lite」
 
 - qtfounder-lite 改纯静态（`lite/v0.1.0-alpha.4`）：待办写进 `src/lite/src/data/todos.ts`、每条带完整说明，撤掉 provider 接入与首页另两个列表——更新＝改文件推 tag，不再依赖服务端

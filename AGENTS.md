@@ -8,6 +8,7 @@
 | [STATUS](STATUS.md) | 项目状态、模块版本、数据源 |
 | [CONTRIBUTING](CONTRIBUTING.md) | 数据源配置方法、贡献流程 |
 | [CHANGELOG](CHANGELOG.md) | 版本变更记录 |
+| [ROADMAP](ROADMAP.md) | 定位与整体路线图（各端任务在 `src/<端>/ROADMAP.md`） |
 
 ## 项目定位
 
