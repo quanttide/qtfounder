@@ -114,7 +114,7 @@ fn 顶层有命令且装skill并入agent() {
     let temp = TempRoot::new("top-level");
     let output = run(temp.path(), &["--help"]);
     assert_eq!(output.code, 0, "{}", output.stderr);
-    for name in ["think", "product", "agent", "git", "audit", "design"] {
+    for name in ["product", "agent", "git", "audit", "design"] {
         assert!(
             output.stdout.contains(name),
             "顶层少了 {name}：\n{}",

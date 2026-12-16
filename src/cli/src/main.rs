@@ -15,7 +15,6 @@ mod execute;
 mod git;
 mod infra;
 mod product;
-mod think;
 
 use clap::{Parser, Subcommand};
 
@@ -29,8 +28,6 @@ struct Cli {
 /// 子命令注册表：新功能在这里加一个枚举分支。
 #[derive(Subcommand)]
 enum CliCommand {
-    /// 认知：负载看消耗落点、reflect 记一条、model 看模型
-    Think(think::ThinkArgs),
     /// 资产：看契约、清单与关系
     Asset(asset::AssetArgs),
     /// 产品：需求与澄清，名词读、动词写
@@ -53,13 +50,6 @@ enum CliCommand {
 
 fn main() {
     match Cli::parse().command {
-        Some(CliCommand::Think(args)) => match think::run(&args) {
-            Ok(exit_code) => std::process::exit(exit_code),
-            Err(message) => {
-                eprintln!("{message}");
-                std::process::exit(core::exit::USAGE);
-            }
-        },
         Some(CliCommand::Asset(args)) => match asset::run(&args) {
             Ok(exit_code) => std::process::exit(exit_code),
             Err(message) => {

@@ -88,9 +88,8 @@ fn 说明没写触发时机当嫌疑() {
 
 #[test]
 fn 命令组名却没写命令() {
-    let text =
-        "---\nname: think-reflect\ndescription: 自我反思。当情绪不对时使用。\n---\n\n# 反思\n";
-    let findings = run("think-reflect", text);
+    let text = "---\nname: product-collect\ndescription: 收需求。当要记时使用。\n---\n\n# 收需求\n";
+    let findings = run("product-collect", text);
     assert_eq!(kinds(&findings), vec!["command"]);
 }
 
