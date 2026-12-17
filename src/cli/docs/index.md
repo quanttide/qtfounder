@@ -4,14 +4,13 @@
 
 查与审的四个：`language` 查文字，`docs` 查文档结构，`audit` 出体检报告，`design` 走查界面交付物。（表达审计 `write` 已迁至 qtcloud-write 的 `material write`；代码两道 `code` 已迁至 qtcloud-code 的 `assess`。）
 
-管创始人日常的八个分两拨。认知侧是 `think` 管认知、`asset` 看资产契约与维护规则、`product` 记需求差。执行与工具侧是 `execute` 收待办并抽一件、`data` 管标注三样、`infra` 管订阅登记与派发、`agent` 装 Skill 并查写法、`git` 管钩子配置。
+管创始人日常的八个分两拨。认知侧是 `think` 管认知、`asset` 看资产契约与维护规则、`product` 记需求差。执行与工具侧是 `execute` 收待办并抽一件、`data` 管标注三样、`infra` 管订阅登记与派发、`agent` 装 Skill 并查写法、`git` 管钩子配置。（认知侧 `think` 已迁至 qtcloud-think 的 `qtcloud-think think`，资产图式 `asset` 已迁至 qtcloud-asset 的 `schema`。）
 
 ## 用户指南
 
 - [`language`](user-guide/language.md)：语言检查，六层加语义层，出结果再过一层复核。
 - [`docs`](user-guide/docs.md)：文档审计，表格、列表、密度、加粗与分割线五层；阈值未标定前密度只观测。
 - [`think`](user-guide/think.md)：认知侧，`load` 看消耗记在哪、`reflect` 记一条反思、`model` 看模型。
-- [`asset`](user-guide/asset.md)：资产，`catalog` 清点二十种资产、`contract` 看边界、`relation` 看角色与迁入边。
 - [`product`](user-guide/product.md)：需求与澄清，`clarify` 记一次「不对劲」，`requirement` 看攒出了什么。
 - [`execute`](user-guide/execute.md)：待办的收与抽，`collect` 收进池子，`draw` 按优先级抽一件开工。
 - [`data`](user-guide/data.md)：标注三样——`rule` 设计规则，`task` 看任务包，`result` 导入与统计；与 studio、lite 共用一份 XDG 存储。

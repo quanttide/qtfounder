@@ -101,7 +101,7 @@ language-govern
   material language
   qtcloud-docs docs
 ...
-未覆盖的命令组：agent、asset、code、data、git
+未覆盖的命令组：agent、data、git
 ```
 
 用途：

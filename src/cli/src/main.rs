@@ -6,7 +6,6 @@
 //! 3. 把该功能的依赖加回 `Cargo.toml`
 
 mod agent;
-mod asset;
 mod audit;
 mod core;
 mod data;
@@ -28,8 +27,6 @@ struct Cli {
 /// 子命令注册表：新功能在这里加一个枚举分支。
 #[derive(Subcommand)]
 enum CliCommand {
-    /// 资产：看契约、清单与关系
-    Asset(asset::AssetArgs),
     /// 产品：需求与澄清，名词读、动词写
     Product(product::ProductArgs),
     /// 数据：标注规则、任务包与标注结果
@@ -50,13 +47,6 @@ enum CliCommand {
 
 fn main() {
     match Cli::parse().command {
-        Some(CliCommand::Asset(args)) => match asset::run(&args) {
-            Ok(exit_code) => std::process::exit(exit_code),
-            Err(message) => {
-                eprintln!("{message}");
-                std::process::exit(core::exit::USAGE);
-            }
-        },
         Some(CliCommand::Product(args)) => {
             if let Err(error) = product::run(args.command) {
                 product::print_error(&error);

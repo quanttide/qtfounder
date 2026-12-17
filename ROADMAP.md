@@ -16,13 +16,13 @@
 
 三条边界：加工只在 provider，端位不各存一份计算；要登录、要写的功能不上 site；同一个动作 cli 与 lite 都能做，差的只是形态——命令行敲一次，对话里说一句。
 
-端位之外的能力走向不变：新能力默认不落本仓，归领域 `qtcloud-*`（`meta`、`code`、`language`、`docs` 已经迁出）。**cli 是端位不是能力集合**——能力往外迁，壳留住。
+端位之外的能力走向不变：新能力默认不落本仓，归领域 `qtcloud-*`（`meta`、`code`、`language`、`docs`、`think`、`asset` 已经迁出）。**cli 是端位不是能力集合**——能力往外迁，壳留住。
 
 ## 现状（2026-12-16）
 
 | 端位 | 手上有什么 | 与新定位的差 |
 |---|---|---|
-| `src/cli/` | Rust，十组命令（agent、asset、audit、data、design、execute、git、infra、product、think），`cli/v0.1.0` | 差在能力继续外迁，壳不动 |
+| `src/cli/` | Rust，八组命令（agent、audit、data、design、execute、git、infra、product），`cli/v0.1.0` | 差在能力继续外迁，壳不动 |
 | `src/studio/` | Flutter，`lib/asset`（资产抽查）、`lib/data`（标注规则）、`lib/meta` | 三块都是 fiction/memory 那套建的，按桌面端重设 |
 | `src/provider/` | Go，只剩 `/healthz`、`/version` 与 `/me`（账号回查身份云 qtcloud-auth），`provider/v0.1.0-alpha.2` | 共用计算（模型调用、数据读写、任务编排）一条接口都还没开 |
 | `src/lite/` | Taro，小程序与 H5 各一版；纯静态，`src/data/ideas.ts`、`goals.ts` 手写；接 provider 那套已撤 | 对话入口一次都还没走过 |
@@ -88,7 +88,7 @@
 
 ### 资产
 
-- [ ] 先封装到 toolkit 仓库，然后迁到 qtcloud-asset
+- [x] `asset` CLI（`contract`／`catalog`／`relation`／`axiom`）迁 qtcloud-asset 的 `schema` 子命令组，契约改内嵌默认兜底，qtfounder 侧整体下线（2026-12-17）
 - [ ] 评估是否以及如何基于 OSS 的资产管理功能合并
 
 ### 写作

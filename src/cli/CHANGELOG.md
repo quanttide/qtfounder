@@ -4,6 +4,7 @@
 
 ### Removed
 
+- `qtfounder asset`（`contract`／`catalog`／`relation`／`axiom` 四个只读视图与资产契约）整体下线，代码、契约与文档迁至 qtcloud-asset 的 `schema` 子命令组（契约改内嵌默认兜底）；`agent` 契约摘除 `asset` 命令组
 - `qtfounder code`（`code reflect` 架构反思与 `code review` 功能审查）整体下线，代码、契约、文档与 Skill `code-reflect`／`code-review` 迁至 qtcloud-code 的 `assess`；`language` 的编程语言侧改为依赖 `qtcloud-code-cli` 的事实面提取（本仓甩掉 tree-sitter 五件套与 syn），体会文件 `<数据根>/review/experiences.json` 两 CLI 继续共用，靠 `domain` 区分
 - `qtfounder write`（表达审计与 `write review` 读者评审）整体下线，代码、契约、文档与 Skill `write-express`／`write-review` 迁至 qtcloud-write 的 `material write`；体会文件 `<数据根>/review/experiences.json` 两 CLI 继续共用，靠 `domain` 区分
 - `agent` 契约摘除 `write`、`code` 范围与命令组，嵌入 Skill 从十条减为八条再减为六条
