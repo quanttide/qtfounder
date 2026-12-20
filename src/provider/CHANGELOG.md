@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.1.0-alpha.4] - 2026-12-21
+
+### Changed
+
+- HTTP 触发器放开写方法：`methods` 由 `["GET","OPTIONS"]` 扩到 `["GET","POST","PUT","DELETE","OPTIONS"]`——家庭记忆有写操作，只给 GET 会把 POST/PUT/DELETE 拒在边缘（现场表现像 404，不像鉴权问题）
+
+### Fixed
+
+- 线上 `/version`、`/me`、`/family/*` 全部 404 的根因不在应用：网关登记表里 qtfounder 只有旧的三条（`/qtfounder/health`→`/health`、已删的 chapters 与 memory）。网关侧登记已另行补齐（范畴仓 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`）
+
 ## [0.1.0-alpha.3] - 2026-12-21
 
 ### Added
