@@ -10,7 +10,7 @@
 ├── src/
 │   ├── site/      → 创始人官网（React + Vite）
 │   ├── studio/    → 创始人工作台（Flutter）
-│   ├── provider/  → 服务端（待删除：fiction/memory 架构已废弃）
+│   ├── provider/  → 服务端（旧 fiction/memory 代码清理中，让位新需求）
 │   ├── lite/      → 微信小程序（Taro）
 │   └── cli/       → CLI（Rust）
 ├── STATUS.md      → 项目状态

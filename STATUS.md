@@ -15,7 +15,7 @@
 |------|-----------|------|
 | `meta`（归位/元模型十一条入口与归位契约） | `qtcloud-meta` | ✅ 已迁出（`cli/v0.1.0` 起 `meta` 子命令淘汰） |
 | `infra` | `qtcloud-infra` | 🔶 归宿已定，未迁 |
-| fiction/memory 架构（`src/provider` 数据源） | 废弃删除 | ⚠️ 待删除 |
+| fiction/memory 旧代码（`src/provider` 旧数据源） | 清理让位 | ⚠️ 清理中；端位保留 |
 | 其余模块与命令组 | 各 `qtcloud-*`（site/studio/lite 去处待拍板） | 🔶 逐个拍板，不预设 |
 
 ## 模块状态
@@ -24,13 +24,13 @@
 |------|------|------|------|
 | `src/site/` | 创始人官网（React + Vite） | v0.1.0-beta.2 | ✅ 可用（beta.2 后 3 笔未发） |
 | `src/studio/` | 创始人工作台（Flutter） | v0.0.2 | 🔶 重建中：`lib/asset`、`lib/data`、`lib/meta` 已入，其余按模块重建 |
-| `src/provider/` | 创作数据 API（Go） | 0.1.0（仅 CHANGELOG，无 tag） | ⚠️ 待删除：fiction/memory 架构已废弃 |
+| `src/provider/` | 服务端（Go） | 0.1.0（仅 CHANGELOG，无 tag） | ⚠️ 端位保留；旧 fiction/memory 面清理中，让位新需求 |
 | `src/lite/` | 微信小程序（Taro + React + TS） | — | 🔶 构建产物经微信开发者工具导入，无 tag |
 | `src/cli/` | CLI（Rust） | cli/v0.1.0 | ✅ 14 个命令组、随发 11 条 Skill、356 测试全绿；meta 已迁出 |
 
-## fiction/memory（已废弃，待删除）
+## fiction/memory 旧代码（清理中；端位保留）
 
-fiction（小说仓库）与 memory（创始人记忆仓库）是已废弃的架构：`src/provider` 的数据源与旧数据流（fiction+memory → studio/provider → studio Web）随之废弃，待删除；环境变量 `QTFOUNDER_FICTION_PATH` / `QTFOUNDER_MEMORY_PATH` 只在删除前支撑 provider 运行。
+fiction（小说仓库）与 memory（创始人记忆仓库）是已废弃的**架构**，指的是那套数据源与旧数据流（fiction+memory → studio/provider → studio Web），不是整个 provider 端位：端位保留，只为它服务的代码清掉，让位新需求。环境变量 `QTFOUNDER_FICTION_PATH` / `QTFOUNDER_MEMORY_PATH` 随旧代码一起退役。
 
 ## 验证状态
 

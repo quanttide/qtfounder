@@ -30,7 +30,7 @@
 
 ## 阶段一：先清空旧架构
 
-清空是阶段二的前置：provider 不删完，共用计算就会从废弃的 chapters、memory 接口上长出来。
+清空旧代码是阶段二的前置：fiction/memory 那套接口不清完，共用计算就会从废弃的 chapters、memory 接口上长出来。**清的是代码，provider 端位保留。**
 
 - [x] 删 `src/provider/` 的 fiction/memory 面：chapters、memory 两条 API，`QTFOUNDER_FICTION_PATH`、`QTFOUNDER_MEMORY_PATH` 两个环境变量契约，连同只为它服务的 `cmd/mint`（`provider/v0.1.0-alpha.2` 完成；自签 RS256 JWT 双层鉴权同步退役，账号改接身份云 qtcloud-auth）
 - [ ] 删 `src/site/` 三份创作数据文件与消费它们的页面（`App.tsx`、`pages/WorkDetail.tsx`）

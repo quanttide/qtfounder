@@ -34,7 +34,7 @@
 4. **分层提交**：模块内提交推送 → 父仓库（quanttide-founder）更新指针
 5. **数据源一致**：环境变量命名（QTFOUNDER_*）跨模块统一，不另起名
 6. **文档同步**：重要变更同步更新 STATUS.md / CHANGELOG.md
-7. **迁移取向**：新能力默认不落本仓，先归领域 `qtcloud-*`，去处没定就问；迁移动手前先定口径、只移动不改写；fiction/memory 架构已废弃，涉及只做删除或标待删除，不扩建
+7. **迁移取向**：新能力默认不落本仓，先归领域 `qtcloud-*`，去处没定就问；迁移动手前先定口径、只移动不改写；fiction/memory 架构已废弃，涉及只做删除，不扩建；provider 端位保留，旧代码清完后接新需求
 
 另：改 `src/cli` 功能时，三套文档一起改——`docs/user-guide/`（怎么用）、`docs/dev-guide/`（为什么这么设计）、`docs/api-reference/`（命令面、JSON 形、退出码）。新文件加进 `docs/myst.yml` 导航，改完跑 `material language` 与 `qtcloud-docs docs` 审新增行，格式状态用 `qtcloud-docs docs format`。
 
