@@ -7,6 +7,11 @@
 - 链接指向：`src/cli/docs/dev-guide/index.md` 的实现任务清单改指 `../../ROADMAP.md`（原 `../ROADMAP.md` 落在 docs/），`src/cli/skills/code-reflect/SKILL.md` 的路线图维护手册链接按实际层级改到 `docs/handbook/work/roadmap-maintenance.md`
 ### Added
 
+- qtfounder-provider 0.1.0-alpha.3 与 qtfounder-lite 0.1.0-alpha.7：家庭记忆落成两端——provider 新增 `internal/family`（家庭与事件 REST、内存存储 + 可选 JSON 快照、并发测试）；lite 把设计原型做成快递 / 收纳 / 我的三页 tabBar（含类型化样例数据、配色令牌、自绘 tabBar 图标）
+- `STATUS.md` / `README.md` / `CONTRIBUTING.md` / `AGENTS.md` / `ROADMAP.md` 的 provider 备注纠正：清的是旧 fiction/memory 代码，端位保留让位新需求
+
+### Added
+
 - qtfounder-provider 0.1.0-alpha.1／alpha.2：发版改 `provider/v*` tag 触发并加质量门禁，加 `GET /version` 作上线验收口；随后清空旧架构——`/chapters`、`/chapters/{id}`、`/memory` 与自签 RS256 JWT 鉴权整套退役，改由 `GET /me` 回查身份云 `qtcloud-auth` 担当账号体系
 - 仓根新增 `ROADMAP.md`：qtfounder 重新定位的整体计划——五个端位各对一个参照物（cli 对 Hermes 的 CLI、studio 对桌面端、provider 对共用后台计算、lite 对微信飞书对话接口、site 只展示公开信息），分四阶段；各端任务仍在 `src/<端>/ROADMAP.md`；原 `docs/dev-guide/roadmap.md` 删除，内容并入仓根
 

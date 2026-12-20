@@ -6,6 +6,9 @@ import prodConfig from './prod'
 // 纯静态站：不接服务端，没有 env.local、没有注入的令牌（见 README）
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
+  // h5 产物独立到 dist-h5，不覆盖小程序的 dist/（project.config.json 的 miniprogramRoot 指向 dist）
+  const outputRoot = process.env.TARO_ENV === 'h5' ? 'dist-h5' : 'dist'
+
   const baseConfig: UserConfigExport<'webpack5'> = {
     projectName: 'lite',
     date: '2026-10-12',
@@ -17,13 +20,14 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    // h5 产物独立到 dist-h5，不覆盖小程序的 dist/（project.config.json 的 miniprogramRoot 指向 dist）
-    outputRoot: process.env.TARO_ENV === 'h5' ? 'dist-h5' : 'dist',
+    outputRoot,
     plugins: [
       "@tarojs/plugin-generator"
     ],
     copy: {
       patterns: [
+        // tabBar 图标：app.json 里的 iconPath 是字符串路径，不走 webpack，得原样复制到产物根目录
+        { from: 'src/assets/tabbar', to: `${outputRoot}/assets/tabbar` }
       ],
       options: {
       }

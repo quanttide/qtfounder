@@ -1,0 +1,97 @@
+@use '../../styles/tokens' as *;
+
+.mine-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 12rpx 32rpx 180rpx;
+  background: $bg;
+  color: $text;
+
+  .header {
+    padding: 16rpx 0 24rpx;
+  }
+
+  .header-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title {
+    font-size: 48rpx;
+    font-weight: 700;
+    letter-spacing: -1rpx;
+  }
+
+  .subtitle {
+    margin-top: 8rpx;
+    font-size: 28rpx;
+    color: $muted;
+  }
+
+  .mine-section {
+    margin-bottom: 28rpx;
+    background: #fff;
+    border-radius: 32rpx;
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+  }
+
+  .mine-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 32rpx;
+    border-bottom: 1rpx solid $line;
+    font-size: 30rpx;
+    color: $text-strong;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .row-label {
+    flex-shrink: 0;
+    font-size: 30rpx;
+    color: $text-strong;
+  }
+
+  .row-value {
+    flex: 1;
+    margin-left: 24rpx;
+    font-size: 28rpx;
+    line-height: 1.5;
+    color: $faint;
+    text-align: right;
+  }
+
+  .section-title {
+    margin: 44rpx 0 20rpx;
+    font-size: 24rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    color: $faint;
+  }
+
+  .member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 32rpx;
+    border-bottom: 1rpx solid $line;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .member-name {
+    font-size: 30rpx;
+    color: $text-strong;
+  }
+
+  .member-role {
+    font-size: 26rpx;
+    color: $faint;
+  }
+}

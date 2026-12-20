@@ -1,4 +1,4 @@
-// Package config 提供服务端配置：只有监听地址与上游 API 网关基址两项。
+// Package config 提供服务端配置：监听地址、上游 API 网关基址与家庭记忆存储路径。
 //
 // 账号体系不本地化：本服务不签令牌、不存密钥，只拿 Authorization 头回查身份云。
 package config
@@ -11,15 +11,17 @@ import (
 
 // Config 是服务端全部配置。
 type Config struct {
-	Addr       string // 监听地址（QTFOUNDER_ADDR），默认 ":8080"
-	APIBaseURL string // API 网关基址（QTFOUNDER_API_BASE_URL），身份云从这里派生
+	Addr        string // 监听地址（QTFOUNDER_ADDR），默认 ":8080"
+	APIBaseURL  string // API 网关基址（QTFOUNDER_API_BASE_URL），身份云从这里派生
+	FamilyStore string // 家庭记忆快照路径（QTFOUNDER_FAMILY_STORE），空为纯内存
 }
 
 // Load 从环境变量加载配置，缺失时使用默认值。
 func Load() *Config {
 	return &Config{
-		Addr:       getEnv("QTFOUNDER_ADDR", ":8080"),
-		APIBaseURL: getEnv("QTFOUNDER_API_BASE_URL", "https://api.quanttide.com"),
+		Addr:        getEnv("QTFOUNDER_ADDR", ":8080"),
+		APIBaseURL:  getEnv("QTFOUNDER_API_BASE_URL", "https://api.quanttide.com"),
+		FamilyStore: getEnv("QTFOUNDER_FAMILY_STORE", ""),
 	}
 }
 

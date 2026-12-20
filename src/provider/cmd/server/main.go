@@ -11,6 +11,7 @@ import (
 	"net/http"
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/config"
+	"github.com/quanttide-founder/qtfounder-provider/internal/family"
 	"github.com/quanttide-founder/qtfounder-provider/internal/handler"
 	"github.com/quanttide-founder/qtfounder-provider/internal/middleware"
 	"github.com/quanttide-founder/qtfounder-provider/internal/version"
@@ -44,6 +45,9 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 
 	// 账号：一律回查身份云，本服务不判身份
 	mux.HandleFunc("GET /me", handler.NewMeHandler(identity.New(cfg.AuthBase())).ServeHTTP)
+
+	// 家庭记忆：/family 下的家庭与事件；缺省纯内存，配了 QTFOUNDER_FAMILY_STORE 才落盘
+	family.NewHandler(family.NewStore(cfg.FamilyStore)).Register(mux)
 
 	return mux
 }

@@ -1,89 +1,12 @@
 .index {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   min-height: 100vh;
-  box-sizing: border-box;
-  padding: 32rpx 32rpx 64rpx;
-  background: #f7f8fa;
-  color: #1f2329;
+  background: #f5f6f8;
 
-  .header {
-    padding: 24rpx 0 8rpx;
-
-    .title {
-      display: block;
-      font-size: 40rpx;
-      font-weight: 600;
-    }
-
-    .subtitle {
-      font-size: 24rpx;
-      color: #8a9099;
-    }
-  }
-
-  .section {
-    margin-top: 32rpx;
-    padding: 24rpx;
-    background: #fff;
-    border-radius: 16rpx;
-  }
-
-  .section-title {
-    display: block;
-    margin-bottom: 8rpx;
+  .tip {
     font-size: 28rpx;
-    font-weight: 600;
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    padding: 20rpx 0;
-    border-bottom: 1rpx solid #eef0f3;
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  .row-main {
-    font-size: 28rpx;
-  }
-
-  .row-body {
-    flex: 1;
-  }
-
-  .row-text {
-    color: #1f2329;
-
-    &.done {
-      color: #8a9099;
-      text-decoration: line-through;
-    }
-  }
-
-  .row-detail {
-    display: block;
-    margin-top: 8rpx;
-    font-size: 24rpx;
-    line-height: 1.6;
-    color: #8a9099;
-    white-space: pre-line;
-  }
-
-  .cat {
-    margin-right: 12rpx;
-    padding: 2rpx 12rpx;
-    font-size: 20rpx;
-    color: #2b6de5;
-    background: #eef4ff;
-    border-radius: 8rpx;
-  }
-
-  .empty {
-    display: block;
-    padding: 16rpx 0;
-    font-size: 24rpx;
-    color: #8a9099;
+    color: #718096;
   }
 }

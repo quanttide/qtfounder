@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.0-alpha.7] - 2026-12-21
+
+### Added
+
+- 家庭记忆三页：`pages/express`（家庭快递：待取/已完成筛选、取件码与尾号、驿站与备注、认领行）、`pages/storage`（家里东西在哪：搜索 + 区域 chips + 区域→格子→物品三级、就地展开详情与动态）、`pages/mine`（概览、家庭成员、已启用模块）
+- `src/data/family.ts`：`ExpressItem` / `StorageItem` / `FamilyEvent` / `Member` 类型与样例数据，字段与文案逐字取自设计的原型稿
+- `src/styles/tokens.scss` 配色令牌；`src/assets/tabbar/` 自绘图标，`config/index.ts` 加 copy 规则把图标复制到产物根（`app.json` 是字符串路径，不走 webpack）
+
+### Changed
+
+- `app.config.ts` 的 pages 改为 express / storage / mine + index，新增 tabBar（快递 / 收纳 / 我的）；`pages/index` 改为入口跳转页，不留死路由
+
 ## [0.1.0-alpha.6] - 2026-11-26
 
 ### Changed

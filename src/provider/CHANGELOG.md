@@ -1,29 +1,17 @@
 # CHANGELOG
 
-## [Unreleased]
+## [0.1.0-alpha.3] - 2026-12-21
 
 ### Added
 
-- `GET /chapters/{id}` 章节详情接口（目标 2 首项）：返回正文内容；id 只在改稿目录文件名清单里比对、不拼进路径（越界形状 404），不存在 404 而非 500；lite 章节详情页消费
+- 家庭记忆服务端：`internal/family`（`model.go` 的 Family / Event / FamilyPatch，`store.go` 的内存存储 + `QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘（临时文件 + rename、坏文件回落空存储、重启续发 id）、`handler.go` 的家庭与事件 REST）
+- 路由：`GET/POST /family/families`、`GET/PUT/DELETE /family/families/<built-in function id>`、`GET/POST /family/families/<built-in function id>/events`；创建 201（带 Location）、非法 400、不存在 404、冲突 409；错误形状与身份云一致
+- 测试：store 增删改查与持久化、handler 的 201/400/404/204、空列表回 `[]` 非 `null`、并发建家庭与并发写事件（`-race` 通过）
 
 ### Changed
 
-- 鉴权从共享静态密钥改为 RS256 JWT，双层校验（FC 触发器 + 应用层中间件）：
-  - 应用层 `JWTAuth`（`internal/creative/auth.go`）只认 `Authorization: Bearer` 头，算法钉死 RS256，`exp` 必填
-  - FC 触发器 `authType=jwt`，JWKS 见 `manifests/terraform/jwks.json`，`/healthz` 白名单免验
-  - 新增 `cmd/mint`：用本机私钥签发令牌，公钥随 terraform 注入，私钥不进仓库
-  - `QTFOUNDER_SECRET_KEY` 变量、GitHub secret 依赖与 `tfstate` 明文落盘一并移除
-- `GET /health` 更名为 `GET /healthz`，FC 健康检查同步改为探 `/healthz`
-- 部署：代码包 OSS 对象名带 git sha——同名对象重复上传时 FC 不会重新拉取代码，此前部署新代码可能仍跑旧版本
-
-### Removed
-
-- `?key=` 查询参数携带密钥的通路（URL 会把密钥带进访问日志与历史）
-
-### Fixed
-
-- 列表端点在无数据时返回 `[]` 而非 `null`：nil 切片经 json 编码成 `null`，线上 `/memory` 数据源目录对不上恒为空表，`null` 击穿客户端数组假设（lite H5 因此白屏）；补空数据源测试
-- CORS 预检 OPTIONS 在鉴权前短路返回 204（`Preflight` 中间件）：浏览器规范要求预检 2xx，此前预检落到应用层 401，跨端页面（lite H5）会被判网络错误；`Access-Control-*` 响应头由 FC 网关补
+- `internal/config` 新增 `FamilyStore`（读 `QTFOUNDER_FAMILY_STORE`，缺省纯内存）；`cmd/server` 仅在 `buildRouter` 追加 family 路由，`/healthz`、`/version`、`/me` 语义未动
+- 上一版遗留的 Unreleased 条目（chapters 详情接口、RS256 双层鉴权、`cmd/mint`、JWT 触发器）随旧架构退役一并清出，不在本版发布
 
 ## [0.1.0-alpha.2] - 2026-12-16
 
