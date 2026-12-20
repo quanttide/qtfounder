@@ -59,6 +59,7 @@ resource "alicloud_fcv3_trigger" "http" {
   qualifier     = "LATEST"
   trigger_config = jsonencode({
     authType = "anonymous"
-    methods  = ["GET", "OPTIONS"]
+    # 家庭记忆接口有写操作：只给 GET 会把 POST/PUT/DELETE 拒在边缘（表现为 404/405，不像鉴权问题）
+    methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
   })
 }
