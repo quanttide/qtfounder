@@ -39,6 +39,7 @@
 | provider | `go build ./... && go vet ./... && go test ./...` |
 | cli | `cargo build && cargo test` |
 | site | `npm run build` |
+| 端到端（仓根） | `python3 -m pytest` |
 
 本地双绿（格式 + lint 通过）约等于 CI 绿；CI 失败先查是格式差异还是逻辑错误。
 

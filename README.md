@@ -13,6 +13,7 @@
 │   ├── provider/  → 服务端（旧 fiction/memory 代码清理中，让位新需求）
 │   ├── lite/      → 微信小程序（Taro）
 │   └── cli/       → CLI（Rust）
+├── tests/         → 端到端测试（pytest）
 ├── STATUS.md      → 项目状态
 └── README.md
 ```

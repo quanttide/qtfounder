@@ -10,4 +10,10 @@ src/site/node_modules
 # MyST 构建产物（CLI 文档站）
 src/cli/docs/_build
 
+# Python（端到端测试）
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+
 # 默认契约随代码走（src/cli/src/code/default-contract.toml），data 留给生产数据

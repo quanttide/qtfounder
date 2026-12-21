@@ -1,4 +1,9 @@
-name: CI
+# 验证：合并前要过的全部检查——CLI 与 provider 的测试与 lint、Terraform 校验、
+# 仓根端到端（pytest，见 tests/）。
+#
+# 与 deploy-*.yml 分工：那边负责「发出去」，本文件负责「过得了」；不按模块拆文件，
+# 合并前看一处就知道能不能进。
+name: Verify
 
 on:
   push:
@@ -6,12 +11,16 @@ on:
     paths:
       - 'src/cli/**'
       - 'src/provider/**'
-      - '.github/workflows/ci.yml'
+      - 'pyproject.toml'
+      - 'tests/**'
+      - '.github/workflows/verify.yml'
   pull_request:
     paths:
       - 'src/cli/**'
       - 'src/provider/**'
-      - '.github/workflows/ci.yml'
+      - 'pyproject.toml'
+      - 'tests/**'
+      - '.github/workflows/verify.yml'
 
 jobs:
   cli:
@@ -80,3 +89,29 @@ jobs:
 
       - name: Validate
         run: terraform validate -no-color
+
+  e2e:
+    name: E2E Test (CLI + Provider)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # 夹具会自己构建两个二进制：CLI 要 Rust，provider 要 Go
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: python3 -m pip install "pytest>=8.0"
+
+      - name: Run pytest
+        run: python3 -m pytest -q

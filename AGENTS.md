@@ -52,6 +52,9 @@ cd src/cli && cargo build && cargo test
 
 # site
 cd src/site && npm run build
+
+# 端到端（仓根；夹具会自己构建 CLI 与 provider）
+python3 -m pytest
 ```
 
 ## Git 提交规范

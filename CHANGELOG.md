@@ -7,6 +7,8 @@
 - 链接指向：`src/cli/docs/dev-guide/index.md` 的实现任务清单改指 `../../ROADMAP.md`（原 `../ROADMAP.md` 落在 docs/），`src/cli/skills/code-reflect/SKILL.md` 的路线图维护手册链接按实际层级改到 `docs/handbook/work/roadmap-maintenance.md`
 ### Added
 
+- 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径
+
 - qtfounder-provider 0.1.0-alpha.3 与 qtfounder-lite 0.1.0-alpha.7：家庭记忆落成两端——provider 新增 `internal/family`（家庭与事件 REST、内存存储 + 可选 JSON 快照、并发测试）；lite 把设计原型做成快递 / 收纳 / 我的三页 tabBar（含类型化样例数据、配色令牌、自绘 tabBar 图标）
 - `STATUS.md` / `README.md` / `CONTRIBUTING.md` / `AGENTS.md` / `ROADMAP.md` 的 provider 备注纠正：清的是旧 fiction/memory 代码，端位保留让位新需求
 

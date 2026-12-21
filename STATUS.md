@@ -40,6 +40,7 @@ fiction（小说仓库）与 memory（创始人记忆仓库）是已废弃的**�
 | src/provider | go build / go vet / go test 全通过（真实数据源） |
 | src/cli | cargo build / cargo test 通过 |
 | src/site | npm 构建正常 |
+| 仓根 tests（pytest） | 65 条端到端用例通过（CLI 八组命令 + provider） |
 
 ## 最近进展
 
