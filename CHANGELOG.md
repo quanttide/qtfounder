@@ -25,6 +25,8 @@
 
 ### Changed
 
+- 文档站移到仓根 `docs/`：`deploy-cli-docs.yml` 改名 `deploy-docs.yml`，构建目录由 `src/cli/docs/` 改到 `docs/`，发布前缀 `/qtfounder-cli/` 改 `/qtfounder/`；补 `docs/myst.yml`（导航）与 `docs/README.md`（落地页）
+
 - qtfounder-lite 首页改版（`lite/v0.1.0-alpha.6`）：「待办」改名「想法」并拆成「想法」「目标」两块——`data/todos.ts` 删除，新建 `data/ideas.ts`（念头）与 `data/goals.ts`（要达成的状态，`done` 划掉）各管一块；条目清到 1 条，任务与心情、进度快照不留，首页与样式重写
 
 - `CONTRIBUTING.md`：新增「API 兼容约定（自 `cli/v0.1.0` 起）」——命令面、输出面、退出码、落盘格式、契约文件五面冻结；破坏 bump minor、兼容 bump patch、废弃不删、JSON 只增不删、阈值属配置不属 API

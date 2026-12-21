@@ -1,41 +1,40 @@
-# 发布 CLI 文档：src/cli/docs/ 用 MyST 构建成静态站，推到官网桶的 /qtfounder-cli/ 前缀。
+# 发布仓级文档：docs/ 用 MyST 构建成静态站，推到官网桶的 /qtfounder/ 前缀。
 #
-# 发布地址：docs.founder.quanttide.com/qtfounder-cli/
+# 发布地址：docs.founder.quanttide.com/qtfounder/
 #   docs.quanttide.com 放 data/ 与 docs/ 这类纯文档仓；平台的代码跟随自己的域名发，
-#   CLI 属于 founder 这一套（apps/qtfounder），所以落在 founder 名下的文档域名。
+#   qtfounder 属于 founder 这一套（apps/qtfounder），所以落在 founder 名下的文档域名。
 #
 # 该域名需要独立的 DNS 记录、CDN 域名与证书（二级子域不在 *.quanttide.com 泛域名证书覆盖内）。
 # 2026-10-22 已建成：CNAME 到 docs.founder.quanttide.com.w.kunlunaq.com，源站 qtfounder-site，
 # 证书是 Let's Encrypt 单域名证书（到期 2027-01-20，需续期后重新上传到 CDN）。
-# 桶沿用 qtfounder-site，只按前缀区分：官网 SPA 在桶根，文档站在 /qtfounder-cli/。
-# 桶的静态托管开了 SupportSubDir=true，子目录才会落到各自的 index.html；不开则任何子路径
-# 都返回桶根那页。
+# 桶沿用 qtfounder-site，只按前缀区分：官网 SPA 在桶根，文档站在 /qtfounder/。
+# 早期的 CLI 文档发在 /qtfounder-cli/；文档升到仓根后改指 /qtfounder/，旧前缀的对象还留在桶里。
 #
 # 缓存：静态资源长缓存，HTML 与入口不缓存——发版后读者拿到的必须是最新页面。
 #
 # 所需 secrets（与 deploy-site.yml 同一对）：
 #   ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET
 
-name: Deploy CLI Docs
+name: Deploy Docs
 
 on:
   push:
     branches: [main]
     paths:
-      - 'src/cli/docs/**'
-      - '.github/workflows/deploy-cli-docs.yml'
+      - 'docs/**'
+      - '.github/workflows/deploy-docs.yml'
 
 concurrency:
-  group: deploy-cli-docs
+  group: deploy-docs
   cancel-in-progress: true
 
 env:
   OSS_BUCKET: qtfounder-site
   OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
-  DOC_PREFIX: qtfounder-cli
+  DOC_PREFIX: qtfounder
   CDN_DOMAIN: docs.founder.quanttide.com
   # MyST 按 BASE_URL 生成站内链接与资源路径，必须与桶里的前缀一致
-  BASE_URL: /qtfounder-cli
+  BASE_URL: /qtfounder
 
 jobs:
   build-and-deploy:
@@ -53,11 +52,11 @@ jobs:
         run: npm install --global mystmd@1.10.1
 
       - name: Build HTML
-        working-directory: src/cli/docs
+        working-directory: docs
         run: myst build --html
 
       - name: Verify build output
-        run: test -f src/cli/docs/_build/html/index.html
+        run: test -f docs/_build/html/index.html
 
       - name: Setup ossutil
         uses: manyuanrong/setup-ossutil@v3.0
@@ -70,14 +69,14 @@ jobs:
       # 整个站是 404——2026-10-22 上线时就撞上了这个窗口。
       # 缓存统一 5 分钟：文档改完最多五分钟读到新版，不必为此把 HTML 单独拆出来。
       - name: Sync docs（先传后删，不留空窗）
-        working-directory: src/cli/docs
+        working-directory: docs
         run: |
           ossutil sync ./_build/html/ oss://${{ env.OSS_BUCKET }}/${{ env.DOC_PREFIX }}/ -f --delete \
             --meta "Cache-Control:public,max-age=300"
 
-      # 不带尾斜杠直访时给一份无扩展名 key，否则 /qtfounder-cli 会落到 SPA 404
-      - name: Upload entry（/qtfounder-cli/ 与 /qtfounder-cli）
-        working-directory: src/cli/docs
+      # 不带尾斜杠直访时给一份无扩展名 key，否则 /qtfounder 会落到 SPA 404
+      - name: Upload entry（/qtfounder/ 与 /qtfounder）
+        working-directory: docs
         run: |
           ossutil cp ./_build/html/index.html oss://${{ env.OSS_BUCKET }}/${{ env.DOC_PREFIX }}/index.html -f \
             --meta "Cache-Control:no-cache" --meta "Content-Type:text/html"

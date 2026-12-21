@@ -1,0 +1,26 @@
+# MyST 工程配置：文档站从仓根 docs/ 构建，导航以本文件的 toc 为准。
+# 字段说明见 https://mystmd.org
+version: 1
+project:
+  title: 量潮创始人文档
+  description: qtfounder 的文档——CLI 的使用与开发约定、provider 的 HTTP 接口
+  github: https://github.com/quanttide/qtfounder
+  toc:
+    - file: README.md
+    - title: 用户指南
+      children:
+        - file: user-guide/index.md
+        - file: user-guide/think.md
+    - title: 开发指南
+      children:
+        - file: dev-guide/index.md
+        - file: dev-guide/cli.md
+    - title: API 参考
+      children:
+        - file: api-reference/index.md
+        - file: api-reference/provider.md
+site:
+  template: book-theme
+  options:
+    # URL 保留目录结构，否则两处 index.md 会撞成 index 与 index-1
+    folders: true

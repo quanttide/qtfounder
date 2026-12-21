@@ -86,7 +86,7 @@ D 和 E 是刻意归到助手这边的：把一堆可能摆在他面前让他自
 ## 同组的另外两条
 
 `think` 还带 `reflect`（按 CBT 那套记一条反思、到点回填行为实验）与 `model`（看当前生效的认知模型）。
-两者的契约见 CLI 自己的文档：[think 用户指南](../../src/cli/docs/user-guide/think.md)。
+两者的契约见 qtcloud-think 的 `think` 文档。
 
 ## 自测
 
