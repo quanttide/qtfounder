@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 
-import 'asset/screens/asset_shell.dart';
-import 'data/screens/rules_page.dart';
-
 void main() {
-  runApp(const FounderApp());
+  runApp(const StudioApp());
 }
 
-/// 应用入口：导航栏 + 命名路由。
+/// studio 桌面端入口。
 ///
-/// 业务代码已归档至 `data/archive/platform/qtfounder/studio/`；重建时在
-/// `lib/` 下按模块分层添加。当前已重建的是 `asset/`（资产抽查）与
-/// `data/`（标注规则设计，任务包给标注端）。
-class FounderApp extends StatelessWidget {
-  const FounderApp({super.key});
+/// 原 `lib/asset`（资产抽查）、`lib/data`（标注规则）、`lib/meta`（契约元数据）
+/// 三块按 fiction/memory 旧架构建的职能已整体清空；qtfounder 定位收敛为
+/// 「家庭记忆」（记住家里东西放在哪、快递到没到，家人共用），本端位待按新定位
+/// 重设，暂只保留一个说明现状的页面。
+class StudioApp extends StatelessWidget {
+  const StudioApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '量潮创始人工作台',
+      title: '量潮创始人 Studio',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -28,72 +26,24 @@ class FounderApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFFF1F5F9),
         useMaterial3: true,
-        fontFamily: 'Inter',
       ),
-      routes: {
-        AppShell.dataRoute: (_) => const AppShell(initialIndex: 0),
-        AppShell.assetRoute: (_) => const AppShell(initialIndex: 1),
-      },
-      home: const AppShell(initialIndex: 0),
+      home: const StudioStatusPage(),
     );
   }
 }
 
-/// 应用壳：左侧导航栏，右侧内容区。
-///
-/// 两个页面叠在 [IndexedStack] 里，来回切换不丢批次状态。
-class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.initialIndex = 0});
-
-  /// 「数据」页路由与导航栏下标。
-  static const dataRoute = '/data';
-
-  /// 「资产」页路由与导航栏下标。
-  static const assetRoute = '/assets';
-
-  final int initialIndex;
-
-  @override
-  State<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends State<AppShell> {
-  late int _index = widget.initialIndex;
+/// 端位现状页：不描述任何未定的界面。
+class StudioStatusPage extends StatelessWidget {
+  const StudioStatusPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: _index,
-            onDestinationSelected: (index) => setState(() => _index = index),
-            labelType: NavigationRailLabelType.all,
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Icon(Icons.dashboard_outlined, size: 32),
-            ),
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.notes_outlined),
-                selectedIcon: Icon(Icons.notes),
-                label: Text('数据'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.fact_check_outlined),
-                selectedIcon: Icon(Icons.fact_check),
-                label: Text('资产'),
-              ),
-            ],
-          ),
-          const VerticalDivider(width: 1, thickness: 1),
-          Expanded(
-            child: IndexedStack(
-              index: _index,
-              children: const [DataRulesPage(), AssetAuditPage()],
-            ),
-          ),
-        ],
+    return const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Text('家庭记忆的桌面端尚未重设', textAlign: TextAlign.center),
+        ),
       ),
     );
   }

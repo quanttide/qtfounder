@@ -3,43 +3,24 @@
 ## 当前分层
 
 ```text
-lib/main.dart                   入口：导航栏壳与命名路由
-lib/data/                      标注规则设计模块
-  models/rule.dart             Rule、RuleSource、RuleLabel
-  models/journal_segment.dart  JournalSegment（试标与导出的单元）
-  repos/data_store.dart        XDG 存储：规则与任务包的读写
-  repos/journal_repository.dart  仓库根解析、journal 切段（只读）
-  states/rules_cubit.dart      规则列表状态
-  states/editor_cubit.dart     编辑器状态：草稿、试标、保存、导出
-  screens/                     规则列表、编辑器、试标页
-lib/asset/                     资产抽查模块
-  models/asset_file.dart       AssetFile、AssetKind、Decision
-  repos/asset_repository.dart  仓库根解析、扫描、预览、移入回收目录
-  states/asset_cubit.dart      批次状态机
-  screens/                     卡片流、确认页、结果页、状态分发
-assets/contracts/              数据契约
+lib/main.dart                  入口：StudioApp（MaterialApp）+ StudioStatusPage（一页现状说明）
+test/widget_test.dart          入口可渲染、说明文案存在
 ```
 
-`lib/main.dart` 只负责应用壳（导航栏 + 命名路由 `/data`、`/assets`，内容区 `IndexedStack` 切换）；业务页面按模块逐步重建。`lib/data/` 是标注规则设计工具（不执行标注，任务包导出给 lite），`lib/asset/` 是参考 recaller 思路实现的资产抽查工具，分别详见[数据：标注规则设计](data.md)与[资产抽查](asset.md)。
+只有一层：入口与一个无状态页面，不碰文件系统、不连网络、不读配置。
 
-## 依赖方向
+## 依赖
 
-```text
-main -> data/screens (DataAnnotatePage)、asset/screens (AssetAuditPage)
-data/screens -> data/states -> data/repos -> data/models
-asset/screens -> asset/states -> asset/repos -> asset/models
-```
+运行时依赖只有 `flutter`（`flutter: uses-material-design: true`）；开发依赖 `flutter_test`、`flutter_lints`，lint 集为 `package:flutter_lints/flutter.yaml`。
 
-上层依赖下层，`models` 不依赖任何层。两个 `Repository` 只依赖 Dart 与 `path`，不碰平台分支；当前是桌面/Web 都可用的纯文件操作，未来接 Provider 时只替换 `repos` 层两端。
-
-## 数据契约
-
-`assets/contracts/` 保存 fiction 与 memory 的数据契约，当前运行时不读取；解读方式见 [数据源与契约](data-sources.md)。
+原 `lib/data`、`lib/asset`、`lib/meta` 三块及其依赖（`flutter_bloc`、`equatable`、`path`、`yaml`、`toml`、`http`、`intl`）已随块删除，见 [CHANGELOG](../CHANGELOG.md)。
 
 ## 归档业务层
 
-`data/archive/platform/qtfounder/studio/` 保存归档的 bloc / models / repositories / screens / services / config。它们是重建参考，不是当前运行代码；当前文档不把其中的类当作现有 API。
+`data/archive/platform/qtfounder/studio/` 保存归档的 bloc / models / repositories / screens / services / config。它们是历史参考，不是当前运行代码；文档不把其中的类当作现有 API。
 
-## 重建约束
+## 重设约束
 
-重建时在 `lib/` 下按模块分层添加（models / repos / states / screens），与 `lib/data/`、`lib/asset/` 的结构一致；先恢复数据层，再做页面，不把归档代码整块搬回。
+- 定位是家庭记忆：记住家里东西放在哪、快递到没到，家人共用。界面从这三个问题出发，不从旧的资产 / 标注 / 契约结构出发。
+- 重设时在 `lib/` 下按模块分层添加（models / repos / states / screens），先定数据层再接页面，不把归档代码整块搬回。
+- 依赖按实际需要加回，不加未被引用的包；入口保持单页可启动，直到新界面成形。

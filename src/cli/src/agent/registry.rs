@@ -48,9 +48,6 @@ mod tests {
     #[test]
     fn 嵌入清单只有六条() {
         let ids: Vec<&str> = super::all().iter().map(|entry| entry.id).collect();
-        if ids.is_empty() {
-            return;
-        }
         assert_eq!(
             ids,
             vec![

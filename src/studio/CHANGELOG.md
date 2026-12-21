@@ -2,6 +2,22 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.0.3] - 2026-12-21 - 2026-12-21
+
+三块旧职能已清，端位待按家庭记忆重设。
+
+### Removed
+
+- `lib/asset`（资产抽查）、`lib/data`（标注规则设计）、`lib/meta`（契约元数据）三块整体删除：均按 fiction / memory 旧架构建，该架构已废（见 [路线图](ROADMAP.md) 2026-11-04 的作废记录）；连同 models、screens、cubits、repositories 与 `test/asset/`、`test/data/` 全部测试
+- `lib/main.dart` 的导航栏壳与命名路由 `/data`、`/assets`、`IndexedStack` 双页：入口收为一页现状说明
+- `assets/contracts/fiction.yaml`、`memory.yaml`：运行时不读取，随三块一并删除
+- `pubspec.yaml` 中只服务这三块的依赖：`flutter_bloc`、`equatable`、`path`、`yaml`、`toml`、`http`、`intl`、`cupertino_icons`；`flutter:` 段的 `assets/contracts/` 声明同步移除
+- `doc/asset.md`、`doc/data.md`、`doc/data-sources.md`、`doc/planned-ui.md`：描述已删除的实现与旧契约
+
+### Changed
+
+- qtfounder 定位收敛为「家庭记忆」，studio 端位待按新定位重设；`lib/main.dart` 只留一页说明现状，不预设新界面
+
 ## [0.0.2] - 2026-10-29
 
 ### Added

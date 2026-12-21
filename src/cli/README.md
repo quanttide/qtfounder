@@ -16,14 +16,14 @@ cargo test
 
 | 命令 | 说明 |
 |---|---|
-| `qtfounder agent` | Agent：`skill` 一组——`list`／`check` 看装到哪一步，`install` 装到系统位置 `~/.agents/skills`，`lint` 查名字、说明与正文合不合标准；`relation` 看 Skill 引用了哪些命令、哪些命令组还没 Skill。用法见 [docs/user-guide/agent.md](docs/user-guide/agent.md) |
-| `qtfounder git` | Git：`hook` 一组——`install`／`status`／`uninstall` 管主仓与子模块的 `core.hooksPath`，`run` 执行钩子；`submodule check` 查指针与推送状态。用法见 [docs/user-guide/git.md](docs/user-guide/git.md) |
-| `qtfounder audit` | 文字体检：合并语言学六层（库来自 `material language`）与文档结构七层（库来自 `qtcloud-docs-cli`），按「一个词、一条规则」归堆，每期只说一处。用法见 [docs/user-guide/audit.md](docs/user-guide/audit.md) |
-| `qtfounder execute` | 待办的收与抽：`collect` 收待办进池子（同文本去重、`--stdin` 批量、优先级缺省 1），`draw` 按优先级加权抽一件。用法见 [docs/user-guide/execute.md](docs/user-guide/execute.md) |
-| `qtfounder data` | 标注三样：`rule` 设计与存取规则（机器名/显示名/定义/正反例），`task` 看 studio 导出的任务包，`result` 导入标注端 JSONL 并按标签统计；XDG 存储，与 studio、lite 共用。用法见 [docs/user-guide/data.md](docs/user-guide/data.md) |
-| `qtfounder product` | 产品：`clarify` 记一次澄清、`list` 看需求差、`organize` 读聚类与归档、`clear` 清缓存。用法见 [docs/user-guide/product.md](docs/user-guide/product.md) |
-| `qtfounder infra` | 订阅登记与派发：`add` 记一条周期或事件订阅，`list`／`remove` 管表，`run`／`fire` 执行，`emit` 打驱动方那一行。用法见 [docs/user-guide/infra/index.md](docs/user-guide/infra/index.md)；本机要一条存得住的事件总线见 [docs/user-guide/infra/event-bus.md](docs/user-guide/infra/event-bus.md) |
-| `qtfounder design` | 交互设计走查：数 HTML 交付物的字号（第九条中文微排版）与主按钮（第五条主行动唯一），`design principles` 摊开十二条原则。用法见 [docs/user-guide/design.md](docs/user-guide/design.md) |
+| `qtfounder agent` | Agent：`skill` 一组——`list`／`check` 看装到哪一步，`install` 装到系统位置 `~/.agents/skills`，`lint` 查名字、说明与正文合不合标准；`relation` 看 Skill 引用了哪些命令、哪些命令组还没 Skill。随二进制发布六条 Skill，正文在 `skills/` |
+| `qtfounder git` | Git：`hook` 一组——`install`／`status`／`uninstall` 管主仓与子模块的 `core.hooksPath`，`run` 执行钩子；`submodule check` 查指针与推送状态 |
+| `qtfounder audit` | 文字体检：合并语言学六层（库来自 `material language`）与文档结构七层（库来自 `qtcloud-docs-cli`），按「一个词、一条规则」归堆，每期只说一处 |
+| `qtfounder execute` | 待办的收与抽：`collect` 收待办进池子（同文本去重、`--stdin` 批量、优先级缺省 1），`draw` 按优先级加权抽一件 |
+| `qtfounder data` | 标注三样：`rule` 设计与存取规则（机器名/显示名/定义/正反例），`task` 看 studio 导出的任务包，`result` 导入标注端 JSONL 并按标签统计；XDG 存储，与 studio、lite 共用 |
+| `qtfounder product` | 产品：`clarify` 记一次澄清、`list` 看需求差、`organize` 读聚类与归档、`clear` 清缓存 |
+| `qtfounder infra` | 订阅登记与派发：`add` 记一条周期或事件订阅，`list`／`remove` 管表，`run`／`fire` 执行，`emit` 打驱动方那一行；本机要一条存得住的事件总线另见 `docs/` 站的事件总线篇 |
+| `qtfounder design` | 交互设计走查：数 HTML 交付物的字号（第九条中文微排版）与主按钮（第五条主行动唯一），`design principles` 摊开十二条原则 |
 
 ## 添加新功能
 
@@ -46,8 +46,8 @@ mkdir -p ~/.config/qtfounder/agent
 cp src/agent/default-contract.toml    ~/.config/qtfounder/agent/
 ```
 
-契约查找顺序：`--rules` → 环境变量（`QTFOUNDER_AGENT_CONTRACT`）→ 从当前目录逐级往上找 → `~/.config/qtfounder/<模块>/`。找不到就以退出码 2 报错，**不内置兜底**——静默回退会让人以为阈值生效了。（`language`／`docs`／`think`／`asset` 已分别迁至 qtcloud-write、qtcloud-docs、qtcloud-think、qtcloud-asset，那边都改成内嵌默认兜底。）
+契约查找顺序：`--rules` → 环境变量（`QTFOUNDER_AGENT_CONTRACT`）→ 从当前目录逐级往上找 → `~/.config/qtfounder/agent/`。找不到就以退出码 2 报错，**不内置兜底**——静默回退会让人以为阈值生效了。（`write`／`language`／`code`／`docs`／`think`／`asset` 已分别迁至 qtcloud-write、qtcloud-code、qtcloud-docs、qtcloud-think、qtcloud-asset，那边的契约都不在这一层里。）
 
-`think` 是例外：认知模型有内置兜底。它是记录本，不该因为找不到配置文件就记不了账；带 `--model` 或把模型装到用户级目录，就能覆盖内置那份。
+Skill 正文随二进制嵌入，装的时候不读源码树；本仓只放 `skills/` 这一份事实源，改了正文要重新构建才生效。
 
 最后一条容易漏：只装二进制不装契约，在任何非源码目录里跑都会直接报错。

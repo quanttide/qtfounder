@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.3] - 2026-12-21
+
+### Removed
+
+- 创作数据已删：`data/works.ts`、`data/streams.ts`、`data/activities.ts` 三份过时数据文件，以及只为它们服务的页面与组件（`pages/Works.tsx`、`pages/WorkDetail.tsx`、`pages/Home.tsx` 的创作域区块、`components/Layout.tsx` 的分类导航）与 `data/works/fiction/` 下的正文；站点收敛为单页，`react-router-dom` 依赖与 `/fictions`、`/articles`、`/games`、`/tools` 等路由一并移除
+- 站点改为只展示公开信息（一句话：家庭记忆；一张结构图：家人 → lite → provider；一个入口：lite），不再承载创作内容
+
 ## [0.1.0-beta.2] - 2026-08-23
 
 ### Changed

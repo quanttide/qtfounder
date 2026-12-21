@@ -1,44 +1,24 @@
-# 量潮创始人工作台
+# 量潮创始人工作台 · Studio
 
-`qtfounder_studio` 是创始人工作台的 Flutter 客户端，主题是创作现场：让创作过程可见。当前处于重建阶段：入口是 `lib/main.dart`（导航栏壳，`数据`、`资产` 两个入口），已落地两个模块：`lib/data/`（标注规则设计）与 `lib/asset/`（资产抽查）。
+`qtfounder_studio` 是 qtfounder 的 Flutter 桌面端（studio 端位）。qtfounder 的定位已收敛为**家庭记忆**：记住家里东西放在哪、快递到没到，家人共用。
 
 ## 当前状态
 
-左侧导航栏切两个页：
+端位待按家庭记忆重设。`lib/` 下只剩入口 `lib/main.dart`，启动后是一页说明「家庭记忆的桌面端尚未重设」，没有任何业务界面。
 
-- **数据**（`/data`）：标注规则设计——编辑规则（标注对象、标签集、批次），试标 3 段真样本验规则，导出任务包给标注端；与 CLI `qtfounder data` 共用 XDG 存储，标注在 lite 做。详见[数据：标注规则设计](doc/data.md)。
-- **资产**（`/assets`）：资产抽查——从仓库的文档与代码里随机抽一批，卡片流决策保留或删除。详见[资产抽查](doc/asset.md)。
-
-两个页叠在 `IndexedStack` 里，来回切不丢批次状态；无导航栏之外的路由层级。
-
-归档的业务代码（bloc / models / repositories / screens / services / config）在 `data/archive/platform/qtfounder/studio/`，重建时按模块逐步恢复，不直接把归档代码搬回。
-
-`lib/asset/` 是参考 recaller 思路实现的资产抽查工具：从仓库的文档与代码里随机抽一批，卡片流决策保留或删除，删除的移入根目录 `.trash/`。详见[资产抽查](doc/asset.md)。
+原 `lib/asset`（资产抽查）、`lib/data`（标注规则设计）、`lib/meta`（契约元数据）三块是按 fiction / memory 旧架构建的，已整体清空——连同它们的模型、页面、命名路由、测试、只服务它们的依赖（`flutter_bloc`、`equatable`、`path`、`yaml`、`toml`、`http`、`intl`、`cupertino_icons`）与 `assets/contracts/` 里的 fiction / memory 契约。原因见 [CHANGELOG](CHANGELOG.md)。
 
 ## 目录
 
 ```text
 src/studio/
-├── lib/
-│   ├── main.dart                 入口：导航栏壳与命名路由
-│   ├── data/                     标注规则设计模块
-│   │   ├── models/journal_segment.dart
-│   │   ├── repos/journal_repository.dart
-│   │   ├── states/data_cubit.dart
-│   │   └── screens/
-│   └── asset/                    资产抽查模块
-│       ├── models/asset_file.dart
-│       ├── repos/asset_repository.dart
-│       ├── states/asset_cubit.dart
-│       └── screens/
-├── assets/contracts/
-├── test/data/  test/asset/
+├── lib/main.dart      入口：一页端位现状
+├── test/widget_test.dart
 ├── doc/
+├── CHANGELOG.md
 ├── ROADMAP.md
-└── pubspec.yaml
+└── pubspec.yaml       依赖只剩 flutter
 ```
-
-`assets/contracts/` 保存 fiction 与 memory 的数据契约，供重建资产页时使用；当前运行时不读取契约。
 
 ## 开发
 
@@ -50,18 +30,9 @@ flutter test
 flutter run -d linux
 ```
 
-仓库根默认按当前目录向上解析；也可以直接指定：
-
-```bash
-flutter run -d linux --dart-define=QTFOUNDER_ROOT=/abs/path/to/quanttide-founder
-```
-
 ## 文档
 
 - [Studio 文档](doc/index.md)
 - [架构](doc/architecture.md)
-- [数据：标注规则设计](doc/data.md)
-- [资产抽查](doc/asset.md)
-- [数据源与契约](doc/data-sources.md)
-- [页面规划](doc/planned-ui.md)
 - [路线图](ROADMAP.md)
+- [CHANGELOG](CHANGELOG.md)

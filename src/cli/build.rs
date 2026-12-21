@@ -1,7 +1,8 @@
 //! 把本包的 `skills/` 嵌入二进制。
 //!
 //! 来源按这个顺序取：`QTFOUNDER_SKILLS_DIR` → 包内的 `skills/`。
-//! 找不到就生成空清单，构建不因此失败。
+//! 一条都没读到就直接把构建打断：空清单会让 `agent skill` 一组全部空转，
+//! 而构建本身还照样过——正文缺席是配置错，不该悄悄发布一个装不了 Skill 的二进制。
 //! 生成的是 `include_str!` 声明，正文在编译期进二进制，装的时候不读源码树。
 
 use std::fmt::Write as _;
@@ -24,6 +25,13 @@ fn main() {
     let source = std::fs::canonicalize(&source).unwrap_or(source);
 
     let entries = collect(&source);
+    assert!(
+        !entries.is_empty(),
+        "Skill 来源 {} 下一条都没读到：`agent skill` 要随二进制发布正文，\
+         检查包内 `skills/` 在不在、或 QTFOUNDER_SKILLS_DIR 指对了没有",
+        source.display()
+    );
+
     let code = render(&entries, &source);
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo 会设 OUT_DIR"));
     std::fs::write(out.join("embedded_skills.rs"), code).expect("写得进 OUT_DIR");
@@ -34,7 +42,6 @@ fn collect(source: &Path) -> Vec<Entry> {
     if !source.is_dir() {
         return Vec::new();
     }
-    println!("cargo:rerun-if-changed={}", source.display());
 
     let mut skills: Vec<PathBuf> = std::fs::read_dir(source)
         .into_iter()
@@ -90,11 +97,6 @@ fn walk(root: &Path, dir: &Path, found: &mut Vec<(String, PathBuf)>) {
 
 fn render(entries: &[Entry], source: &Path) -> String {
     let mut code = String::new();
-    if entries.is_empty() {
-        code.push_str("pub const SOURCE: Option<&str> = None;\n");
-        code.push_str("pub const SKILLS: &[EmbeddedSkill] = &[];\n");
-        return code;
-    }
 
     writeln!(
         code,

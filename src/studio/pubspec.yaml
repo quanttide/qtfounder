@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.0.2
+version: 0.0.3
 
 environment:
   sdk: ^3.12.2
@@ -27,24 +27,12 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
+# 旧三块（lib/data 标注规则、lib/asset 资产抽查、lib/meta 契约）清空时，
+# 只服务它们的依赖一并移除：flutter_bloc、equatable、path、yaml、toml、http、intl。
+# 端位待按「家庭记忆」重设，重设时再按实际需要加回。
 dependencies:
   flutter:
     sdk: flutter
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  yaml: ^3.1.3
-  
-  # 状态管理
-  flutter_bloc: ^8.1.3
-  equatable: ^2.0.5
-  
-  # 工具
-  path: ^1.8.0
-  intl: ^0.19.0
-  http: ^1.6.0
-  toml: ^0.18.0
 
 dev_dependencies:
   flutter_test:
@@ -72,8 +60,7 @@ flutter:
   # assets:
   #   - images/a.png
   #   - images/b.png
-  assets:
-    - assets/contracts/
+  # 旧 assets/contracts/（fiction、memory 契约）随三块清空一并删除，端位重设时再声明。
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

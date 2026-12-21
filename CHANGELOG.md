@@ -5,6 +5,9 @@
 ### 修复
 
 - 链接指向：`src/cli/docs/dev-guide/index.md` 的实现任务清单改指 `../../ROADMAP.md`（原 `../ROADMAP.md` 落在 docs/），`src/cli/skills/code-reflect/SKILL.md` 的路线图维护手册链接按实际层级改到 `docs/handbook/work/roadmap-maintenance.md`
+### Removed / Changed
+
+- 端位收缩一轮（site 0.1.0-beta.3、studio 0.0.3、cli 0.1.1-alpha.1）：site 删三份创作数据与 29 篇正文、改成一页公开信息；studio 清 `lib/asset`／`lib/data`／`lib/meta` 三块旧职能与专用依赖、只留入口；cli 补回六条随发 Skill（`de3a3b7` 误删 `src/cli/skills/` 导致 8 条安装/检查用例长红）、`build.rs` 改为零 Skill 硬失败、README 清九处死链
 ### Added
 
 - 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径

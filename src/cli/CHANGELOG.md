@@ -1,6 +1,10 @@
 # Changelog
 
-## [未发布]
+## [0.1.1-alpha.1] - 2026-12-21
+
+> 本仓 CLI 收缩一轮：定位收敛为家庭记忆后，创作类残留与死链清理；agent skill 恢复可用（`src/cli/skills/` 六条随二进制嵌入）。
+
+### 本版累计变更
 
 ### Removed
 
@@ -8,6 +12,14 @@
 - `qtfounder code`（`code reflect` 架构反思与 `code review` 功能审查）整体下线，代码、契约、文档与 Skill `code-reflect`／`code-review` 迁至 qtcloud-code 的 `assess`；`language` 的编程语言侧改为依赖 `qtcloud-code-cli` 的事实面提取（本仓甩掉 tree-sitter 五件套与 syn），体会文件 `<数据根>/review/experiences.json` 两 CLI 继续共用，靠 `domain` 区分
 - `qtfounder write`（表达审计与 `write review` 读者评审）整体下线，代码、契约、文档与 Skill `write-express`／`write-review` 迁至 qtcloud-write 的 `material write`；体会文件 `<数据根>/review/experiences.json` 两 CLI 继续共用，靠 `domain` 区分
 - `agent` 契约摘除 `write`、`code` 范围与命令组，嵌入 Skill 从十条减为八条再减为六条
+- Agent 契约摘除 `meta` 范围与 `meta` 命令组登记（`scopes`／`cli_scopes`）：`meta` 子命令 0.1.0（2026-11-02）已淘汰，留着它 `agent relation` 就一直在未覆盖清单里报一个不存在的命令组
+- `README` 里指向已删 `src/cli/docs/` 的九处「用法见」链接（八行），以及 `think` 有内置兜底那段——`think` 已迁 qtcloud-think，本仓没有这条命令，兜底那段只说明一处不存在的行为
+
+### Fixed
+
+- 随 `agent skill` 发布的六条 Skill 正文补回 `src/cli/skills/`（`design-review` 含 `references/principles.md`、`execute-collect`、`language-govern`、`product-collect`、`product-organize`、`think-reflect`）：2026-12-17 清文档时把整个 `skills/` 目录当文档删了，`build.rs` 于是嵌进空清单，`tests/agent_skill.rs` 八条安装与检查用例全红；这六条没有迁去别处（`language-govern`／`think-reflect` 按路线图留本仓，正文已改指 `material language` 与 `qtcloud-think think reflect`），本仓仍是唯一事实源
+- `build.rs` 读到零条 Skill 就打断构建（原先是「目录为空仍能构建」），并摘掉随之成为死代码的空清单分支：空清单会让 `agent skill` 四个入口全部空转，而构建照样过——2026-12-17 的回归就是这样悄悄进来的
+- `registry` 的单测「嵌入清单只有六条」去掉「空表就跳过」的短路：空嵌入不再能悄悄通过单测
 
 ## [0.3.0-alpha.1] - 2026-12-13
 

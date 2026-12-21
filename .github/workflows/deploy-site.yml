@@ -80,14 +80,6 @@ jobs:
       # SPA 路由 200：把 SPA 壳上传为无扩展名 key（OSS key 无需扩展名），
       # 使深链直接访问返回 200 + text/html，避免 404 状态码；
       # 路由集合固定：/fictions 及 /fictions/<slug>（slug 从内容目录解析）
-      - name: Upload SPA route entries（200）
-        working-directory: src/site
-        run: |
-          ossutil cp dist/index.html oss://${{ env.OSS_BUCKET }}/fictions -f --meta "Content-Type:text/html" --meta "Cache-Control:no-cache"
-          for s in $(ls -d data/works/fiction/*/ | xargs -n1 basename); do
-            ossutil cp dist/index.html oss://${{ env.OSS_BUCKET }}/fictions/$s -f --meta "Content-Type:text/html" --meta "Cache-Control:no-cache"
-          done
-
       - name: Refresh CDN
         run: |
           pip install aliyun-python-sdk-cdn

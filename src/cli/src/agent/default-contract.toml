@@ -13,9 +13,10 @@ exclude = [".git", "node_modules", "target", "_build", "data/archive"]
 segments = 2
 max_chars = 32
 # 登记过的范围。新范围先写进来，再起名。
-scopes = ["agent", "audit", "design", "docs", "execute", "language", "meta", "skill", "think", "git", "devops", "product"]
+scopes = ["agent", "audit", "design", "docs", "execute", "language", "skill", "think", "git", "devops", "product"]
 # 这些范围对应 CLI 的命令组：正文里应当出现 `qtfounder <范围>`，否则名与实对不上。
-cli_scopes = ["agent", "audit", "data", "design", "execute", "git", "meta", "product"]
+# `meta` 已随 `meta` 子命令下线（0.1.0，2026-11-02）摘除，不留不存在的命令组。
+cli_scopes = ["agent", "audit", "data", "design", "execute", "git", "product"]
 # 名词化后缀：第二段以它们收尾，说明写成了名词而不是动词。
 noun_suffixes = ["ance", "ence", "ment", "tion", "sion", "ing", "ity", "ness"]
 
