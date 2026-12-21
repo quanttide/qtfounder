@@ -2,6 +2,15 @@
 
 量潮创始人平台（qtfounder）路线图：重新定位后的整体计划，写在仓根。状态报告见 [STATUS.md](STATUS.md)，各端自己的任务按各端惯例放在 `src/<端>/ROADMAP.md`。
 
+## 当前主线：家庭记忆（2026-12-21 定）
+
+本仓现在只做一件事：**家庭记忆**——记住家里东西放在哪、快递到没到，家人共用。
+
+- `src/lite/` 是用户入口（快递 / 收纳 / 我的三页，手机上看）；
+- `src/provider/` 是数据与提醒（`/family` 的家庭与事件接口，账号回查身份云 `qtcloud-auth`）。
+
+**其余端位功能一律算过时**，不再往上盖东西、只做清理：`src/site/` 的创作数据（`data/works.ts`、`streams.ts`、`activities.ts`）、`src/studio/` 的三职能（`lib/asset`、`lib/data`、`lib/meta`）、`src/cli/` 的本地计算能力（能力已迁 `qtcloud-*`，壳留住）。下面的「五个端位」与阶段计划是定位期的规划稿，作为历史保留，不再按它派活。
+
 ## 定位：五个端位，各对一个参照物
 
 参照物是 Hermes 的分法（2026-12-16 在本机 `~/.hermes/hermes-agent` 逐个核过：CLI 在 `hermes_cli/`，桌面端在 `apps/desktop/`（Electron），对话接口在 `gateway/` 的平台适配器，含 weixin、feishu、wecom）。Hermes 的 `providers/` 是模型供应商目录，与下面说的「共用后台计算」不是一回事，别照那个目录理解 provider。
