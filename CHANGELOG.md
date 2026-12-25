@@ -12,6 +12,7 @@
 
 - 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径
 
+- qtfounder-studio 0.1.0-alpha.7：没有家庭时可新建家庭——空家庭态「新建家庭」弹窗，`FamilyRepository.createFamily`（`POST /family/families`）后重新加载首屏；`flutter analyze/test/build web` 全过（22 passed）
 - qtfounder-studio 0.1.0-alpha.6：令牌本机存键 `qtfounder_api_token` → `qtfounder_token`（不复用粘贴令牌旧键，避免绕过登录页）
 - qtfounder-studio 0.1.0-alpha.5：接入 qtcloud-auth 账号系统（参考 qtclass studio）——`AuthRepository` 走身份云 `/oauth/token` 密码模式（`grant_type=password`）换 access_token 存本机（localStorage）、`LoginScreen` 登录页、退出登录清本机；`QTFOUNDER_AUTH_API_URL` 默认 `https://api.quanttide.com/qtcloud-auth`；`flutter analyze/test/build web` 全过（20 passed）
 - qtfounder-studio 0.1.0-alpha.4：页面粘贴令牌与线上站点——`TokenPage` + `lib/token_store.dart`（shared_preferences，Web 落 localStorage，令牌不随产物下发）、`AppConfig.withToken`、首屏「更换令牌」；新增 `deploy-studio.yml`（`studio/*` tag → Flutter Web `--no-web-resources-cdn` → OSS `qtfounder-studio` 全量 no-cache → CDN `studio.founder.quanttide.com`，私有回源 + LE 证书 + DNS CNAME）；`web/` 标题改「量潮创始人 Studio」；`flutter analyze/test/build web` 全过（15 passed）

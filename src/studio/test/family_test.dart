@@ -163,7 +163,10 @@ void main() {
       }, 200);
     });
     final repo = FamilyRepository(
-      config: const AppConfig(baseUrl: 'https://example.com', token: 'qtpat_test'),
+      config: const AppConfig(
+        baseUrl: 'https://example.com',
+        token: 'qtpat_test',
+      ),
       client: client,
     );
     final snapshot = await repo.fetchWeatherToday();
@@ -177,7 +180,10 @@ void main() {
   test('FamilyRepository 部分更新提醒开关', () async {
     final client = MockClient((request) async {
       expect(request.method, 'PUT');
-      expect(request.url.toString(), 'https://example.com/family/families/fam_1');
+      expect(
+        request.url.toString(),
+        'https://example.com/family/families/fam_1',
+      );
       expect(jsonDecode(request.body), {'remindWeather': true});
       return jsonResponse({
         'id': 'fam_1',
@@ -192,11 +198,45 @@ void main() {
       }, 200);
     });
     final repo = FamilyRepository(
-      config: const AppConfig(baseUrl: 'https://example.com', token: 'qtpat_test'),
+      config: const AppConfig(
+        baseUrl: 'https://example.com',
+        token: 'qtpat_test',
+      ),
       client: client,
     );
     final updated = await repo.updateFamily('fam_1', remindWeather: true);
     expect(updated.remindWeather, isTrue);
+  });
+
+  test('FamilyRepository 新建家庭', () async {
+    final client = MockClient((request) async {
+      expect(request.url.toString(), 'https://example.com/family/families');
+      expect(request.method, 'POST');
+      expect(request.headers['Authorization'], 'Bearer qtpat_test');
+      expect(request.headers['Content-Type'], 'application/json');
+      expect(request.body, '{"name":"咱们仨"}');
+      return jsonResponse({
+        'id': 'fam_1',
+        'name': '咱们仨',
+        'members': <String>[],
+        'locations': <String>[],
+        'rooms': <String>[],
+        'areaRules': <String, String>{},
+        'remindDeadline': false,
+        'remindLocation': false,
+        'remindWeather': false,
+      }, 201);
+    });
+    final repo = FamilyRepository(
+      config: const AppConfig(
+        baseUrl: 'https://example.com',
+        token: 'qtpat_test',
+      ),
+      client: client,
+    );
+    final family = await repo.createFamily(' 咱们仨 ');
+    expect(family.id, 'fam_1');
+    expect(family.name, '咱们仨');
   });
 
   test('FamilyRepository 按 provider 错误体抛 ProviderException', () async {

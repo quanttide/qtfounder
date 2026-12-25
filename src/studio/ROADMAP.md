@@ -2,18 +2,19 @@
 
 家庭记忆的 Flutter 桌面端：驻留、多步、能看全进程。数据与计算一律来自 provider，本端只管展示与操作，不各存一份计算。
 
-## 当前状态（2026-12-26，`studio/v0.1.0-alpha.6`）
+## 当前状态（2026-12-26，`studio/v0.1.0-alpha.7`）
 
 - [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）；`flutter analyze / test / build web` 全过
 - [x] 首屏家庭记忆（`alpha.2`）：`lib/screens/home_screen.dart` 回答家人 / 东西放在哪 / 快递与动态，支持切换家庭、刷新、记一条事件（仓库补 `addEvent`）；`flutter analyze / test / build web` 全过
 - [x] 天气与提醒展示（`alpha.3`）：HomeScreen 加「今天穿什么」卡片（渲染 provider `/weather/today` 的 `weather` / `advice`，含 stale 标记）；提醒区三个开关经 `updateFamily` PUT 保存；仓库补 `fetchWeatherToday` / `updateFamily`；`flutter analyze / test / build web` 全过
 - [x] 页面粘贴令牌与线上站点（`alpha.4`）：`lib/token_store.dart` + `TokenPage`，令牌只存本机浏览器、不随产物下发；`deploy-studio.yml`（`studio/*` tag → Flutter Web → OSS `qtfounder-studio` → CDN `studio.founder.quanttide.com`，canvaskit 走自家 CDN）；`flutter analyze / test / build web` 全过
 - [x] qtcloud-auth 账号登录（`alpha.5`）：`lib/repos/auth_repository.dart`（OAuth 密码模式 `/oauth/token`）与 `lib/screens/login_screen.dart`；登录换 access_token 存本机、退出清本机；`QTFOUNDER_AUTH_API_URL` 可覆盖身份云基址（默认 `https://api.quanttide.com/qtcloud-auth`）；`flutter analyze / test / build web` 全过
+- [x] 新建家庭入口（`alpha.7`）：空家庭态「还没有家庭 → 新建家庭」弹窗，`FamilyRepository.createFamily`（`POST /family/families`）后重新加载首屏；`flutter analyze / test / build web` 全过
 - [x] 旧三块已清：`lib/asset`、`lib/data`、`lib/meta` 与它们的路由、测试、专用依赖、`assets/contracts/` 契约一并删除（2026-12-21）
 
 ## 版本计划
 
-当前：`studio/v0.1.0-alpha.6`（0.1.0 预发布系列已开）
+当前：`studio/v0.1.0-alpha.7`（0.1.0 预发布系列已开）
 目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
@@ -24,6 +25,7 @@
 | `studio/v0.1.0-alpha.4`（已发） | 粘贴令牌与线上站点 | 令牌由用户在页面粘贴、存浏览器 localStorage（不再编译期注入）；`deploy-studio.yml` + OSS `qtfounder-studio` + CDN `studio.founder.quanttide.com` |
 | `studio/v0.1.0-alpha.5`（已发） | qtcloud-auth 账号系统 | 登录页（用户名/手机号 + 密码）走身份云 `/oauth/token` 密码模式换 access_token；access_token 存本机（localStorage）、退出清除；参考 qtclass studio 接入方式 |
 | `studio/v0.1.0-alpha.6`（已发） | 令牌存键换新 | 本机键 `qtfounder_api_token` → `qtfounder_token`，不复用旧粘贴令牌键，确保登录页到位 |
+| `studio/v0.1.0-alpha.7`（已发） | 新建家庭入口 | 空家庭态「新建家庭」弹窗 → `POST /family/families` 后重新加载首屏 |
 | `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
 | `studio/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完验收（`flutter analyze/test/build web` + 端到端） |
 | `studio/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
@@ -44,6 +46,7 @@
 - [x] 本地验证：`flutter analyze && flutter test && flutter build web` 全过（`alpha.1`）
 - [ ] 端到端：连线上 provider 读 `/family/families` 并写一条事件（`alpha.2`）
 - [ ] 线上验收：`https://studio.founder.quanttide.com/` 账号登录后能读家庭与天气、写一条事件（`alpha.5`，待人工验收）
+- [ ] 线上验收：空家庭时新建家庭（`alpha.7`），登录后能进首屏；已知 provider 线上仍为内存存储，重部署会丢，持久化待拍板
 
 ## 阶段二：天气与穿衣提醒
 

@@ -89,6 +89,31 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _createFamily() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CreateFamilyDialog(),
+    );
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty || !mounted) {
+      return;
+    }
+    try {
+      final created = await widget.source.createFamily(trimmed);
+      if (!mounted) {
+        return;
+      }
+      await _load(familyId: created.id);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('新建家庭失败：${_describeError(error)}')),
+      );
+    }
+  }
+
   Future<void> _submitEvent() async {
     final family = _family;
     final text = _textController.text.trim();
@@ -204,7 +229,21 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final family = _family;
     if (_families.isEmpty || family == null) {
-      return const Center(child: Text('还没有家庭，等 provider 里有家庭档案再来看'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('还没有家庭'),
+              const SizedBox(height: 8),
+              const Text('新建一个家庭，把家人、东西放在哪和快递动态记在一起'),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _createFamily, child: const Text('新建家庭')),
+            ],
+          ),
+        ),
+      );
     }
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -303,6 +342,55 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _CreateFamilyDialog extends StatefulWidget {
+  const _CreateFamilyDialog();
+
+  @override
+  State<_CreateFamilyDialog> createState() => _CreateFamilyDialogState();
+}
+
+class _CreateFamilyDialogState extends State<_CreateFamilyDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _controller.text.trim();
+    if (name.isEmpty) {
+      return;
+    }
+    Navigator.of(context).pop(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('新建家庭'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          labelText: '家庭名',
+          hintText: '咱们仨',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('创建')),
       ],
     );
   }

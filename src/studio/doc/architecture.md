@@ -9,12 +9,12 @@ lib/token_store.dart                        令牌本机持久化（shared_prefe
 lib/models/family.dart                      Family / FamilyEvent（对齐 provider 字段）
 lib/models/weather.dart                     WeatherDaily / WeatherAdvice / WeatherSnapshot（对齐 /weather/today）
 lib/repos/auth_repository.dart              AuthRepository：身份云 OAuth 密码模式登录（/oauth/token）换 access_token、存/清本机、AuthException
-lib/repos/family_repository.dart            FamilySource 抽象与 FamilyRepository（http + 统一错误体；fetchFamilies / fetchEvents / addEvent / updateFamily / fetchWeatherToday）
+lib/repos/family_repository.dart            FamilySource 抽象与 FamilyRepository（http + 统一错误体；fetchFamilies / createFamily / fetchEvents / addEvent / updateFamily / fetchWeatherToday）
 lib/screens/login_screen.dart                LoginScreen：手机号/用户名 + 密码登录页
-lib/screens/home_screen.dart                首屏家庭记忆：家人 / 提醒开关 / 东西放在哪 / 快递与动态 / 今天穿什么；写事件、切家庭、刷新、退出登录
+lib/screens/home_screen.dart                首屏家庭记忆：家人 / 提醒开关 / 东西放在哪 / 快递与动态 / 今天穿什么；空家庭时新建家庭、写事件、切家庭、刷新、退出登录
 test/auth_repository_test.dart              AuthRepository 登录与令牌持久化用例
 test/family_test.dart                       模型解析与仓库 MockClient 用例（含 addEvent / updateFamily / fetchWeatherToday）
-test/widget_test.dart                       登录页、本机已存令牌、退出登录、首屏、写事件、提醒开关、天气卡片、错误态
+test/widget_test.dart                       登录页、本机已存令牌、退出登录、新建家庭、首屏、写事件、提醒开关、天气卡片、错误态
 ```
 
 数据只从 provider 读取，本端不存也不计算规则；账号体系走身份云 qtcloud-auth（密码模式登录换 access_token，参考 qtclass studio），令牌存本机（localStorage），账号事实源不在端位也不在 provider。当前用 `FutureBuilder` 管理异步状态，没有独立的 states 模块。

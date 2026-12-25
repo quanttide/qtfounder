@@ -14,13 +14,15 @@ import 'package:qtfounder_studio/repos/family_repository.dart';
 import 'package:qtfounder_studio/token_store.dart';
 
 class _FakeFamilySource implements FamilySource {
-  _FakeFamilySource(this.families, {this.events = const [], this.error});
+  _FakeFamilySource(List<Family> families, {this.events = const [], this.error})
+    : families = List.of(families);
 
   final List<Family> families;
   final List<FamilyEvent> events;
   final Object? error;
   final List<FamilyEvent> added = [];
   final List<Map<String, bool?>> updates = [];
+  final List<String> createdNames = [];
 
   @override
   Future<List<Family>> fetchFamilies() async {
@@ -28,6 +30,24 @@ class _FakeFamilySource implements FamilySource {
       throw error!;
     }
     return families;
+  }
+
+  @override
+  Future<Family> createFamily(String name) async {
+    createdNames.add(name);
+    final created = Family(
+      id: 'fam_new',
+      name: name,
+      members: const [],
+      locations: const [],
+      rooms: const [],
+      areaRules: const {},
+      remindDeadline: false,
+      remindLocation: false,
+      remindWeather: false,
+    );
+    families.add(created);
+    return created;
   }
 
   @override
@@ -230,6 +250,31 @@ void main() {
 
     expect(await store.read(), '');
     expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
+  });
+
+  testWidgets('没有家庭时可新建家庭并进入首屏', (tester) async {
+    await _setViewSize(tester);
+    final store = MemoryTokenStore('at_1');
+    final source = _FakeFamilySource([]);
+    await tester.pumpWidget(
+      StudioApp(
+        config: _authConfig,
+        source: source,
+        tokenStore: store,
+        auth: _auth(store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('还没有家庭'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, '新建家庭'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '咱们仨');
+    await tester.tap(find.widgetWithText(FilledButton, '创建'));
+    await tester.pumpAndSettle();
+
+    expect(source.createdNames, ['咱们仨']);
+    expect(find.text('咱们仨'), findsOneWidget);
   });
 
   testWidgets('首屏展示家人、收纳与动态', (tester) async {

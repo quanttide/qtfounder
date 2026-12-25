@@ -21,6 +21,8 @@ class ProviderException implements Exception {
 abstract class FamilySource {
   Future<List<Family>> fetchFamilies();
 
+  Future<Family> createFamily(String name);
+
   Future<List<FamilyEvent>> fetchEvents(String familyId);
 
   Future<FamilyEvent> addEvent(
@@ -133,6 +135,17 @@ class FamilyRepository implements FamilySource {
       _uri('/family/families/$familyId'),
       headers: {..._headers, 'Content-Type': 'application/json'},
       body: jsonEncode(body),
+    );
+    final payload = _decode(response);
+    return Family.fromJson(payload);
+  }
+
+  @override
+  Future<Family> createFamily(String name) async {
+    final response = await _client.post(
+      _uri('/family/families'),
+      headers: {..._headers, 'Content-Type': 'application/json'},
+      body: jsonEncode({'name': name.trim()}),
     );
     final payload = _decode(response);
     return Family.fromJson(payload);

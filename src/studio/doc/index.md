@@ -9,7 +9,7 @@ qtfounder 是家庭记忆应用：记住家里东西放在哪、快递到没到�
 ## 当前形态
 
 - 未登录时：`lib/screens/login_screen.dart` 的 `LoginScreen` 让用户输手机号/用户名 + 密码，经 `lib/repos/auth_repository.dart` 调身份云 qtcloud-auth `POST {authBase}/oauth/token`（`grant_type=password`）换 `access_token`，令牌经 `lib/token_store.dart` 存本机浏览器（localStorage）；`--dart-define=QTFOUNDER_AUTH_API_URL` 覆盖身份云基址，`--dart-define=QTFOUNDER_API_TOKEN` 可作本地联调默认令牌
-- 已登录时：`lib/screens/home_screen.dart` 读 `/family/families`、`/family/families/{id}/events` 与 `/weather/today`，首屏展示家人 / 东西放在哪 / 快递与动态 / 今天穿什么；支持切换家庭、刷新、记一条（POST 事件）、切换三个提醒开关（PUT 家庭）、退出登录；`authorization_required` 错误可重新登录
+- 已登录时：`lib/screens/home_screen.dart` 读 `/family/families`、`/family/families/{id}/events` 与 `/weather/today`，首屏展示家人 / 东西放在哪 / 快递与动态 / 今天穿什么；空家庭时「新建家庭」弹窗调 `POST /family/families`；支持切换家庭、刷新、记一条（POST 事件）、切换三个提醒开关（PUT 家庭）、退出登录；`authorization_required` 错误可重新登录
 - 数据层：`lib/models/family.dart`（Family / FamilyEvent）、`lib/models/weather.dart`（WeatherDaily / WeatherAdvice / WeatherSnapshot）；`lib/repos/family_repository.dart`（`FamilyRepository` 提供 `fetchFamilies` / `fetchEvents` / `addEvent` / `updateFamily` / `fetchWeatherToday`，错误按 provider 统一错误体转 `ProviderException`）
 - 没有：导航栏、命名路由、本机通知、短信/刷新令牌登录（只做密码模式，token 过期 401 后重新登录）
 - 线上：<https://studio.founder.quanttide.com/>（`deploy-studio.yml`：`studio/*` tag → OSS `qtfounder-studio` → CDN）

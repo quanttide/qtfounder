@@ -2,6 +2,20 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.7] - 2026-12-26
+
+没有家庭时可新建家庭。
+
+### Added
+
+- `FamilyRepository.createFamily` / `FamilySource.createFamily`：`POST /family/families`（`{"name": ...}`），失败走统一错误体转 `ProviderException`
+- `lib/screens/home_screen.dart`：空家庭态改成「还没有家庭 / 新建家庭」（弹窗输入家庭名）→ 调 `createFamily` 后按新 id 重新加载首屏；失败 SnackBar 提示
+- 测试：widget 补「没有家庭时新建家庭并进入首屏」；仓库补 `createFamily` 用例（22 passed）
+
+### Changed
+
+- `pubspec.yaml`：版本 0.1.0-alpha.6 → 0.1.0-alpha.7
+
 ## [0.1.0-alpha.6] - 2026-12-26
 
 令牌存键换新，确保登录页到位。
