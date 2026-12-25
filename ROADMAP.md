@@ -19,7 +19,7 @@
 |---|---|---|---|
 | `src/cli/` | Hermes 的 CLI | 终端入口：一次动作一条命令，出报告、给退出码 | [src/cli/ROADMAP.md](src/cli/ROADMAP.md) |
 | `src/studio/` | Hermes 的桌面端 | 桌面客户端：多步工作驻留的界面 | [src/studio/ROADMAP.md](src/studio/ROADMAP.md) |
-| `src/provider/` | Hermes 的共用后台计算 | 服务端：模型调用与共用计算，四个端位都往这里取 | 未立 |
+| `src/provider/` | Hermes 的共用后台计算 | 服务端：模型调用与共用计算，四个端位都往这里取 | [src/provider/ROADMAP.md](src/provider/ROADMAP.md) |
 | `src/lite/` | Hermes 接微信、飞书的对话接口 | 对话式入口：随手记、随手看 | 未立 |
 | `src/site/` | 无对应 | 对外展示公开信息，不承载加工 | 未立 |
 

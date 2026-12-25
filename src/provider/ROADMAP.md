@@ -1,0 +1,58 @@
+# Provider 路线图
+
+家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
+
+## 现状（2026-12-25，`provider/v0.1.0-alpha.4`）
+
+- 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`
+- `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
+- 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
+- 没有：定时触发器、推送通道、天气能力
+
+已知缺口：
+
+- 线上 `/family` 未接鉴权，匿名可读写，需要补身份校验
+- FC 未配 `QTFOUNDER_FAMILY_STORE`，线上是纯内存存储，实例重启或多实例时数据会丢；持久化方案待拍板
+- `remindDeadline` / `remindLocation` 只是 Family 字段，没有对应的出站提醒发送
+- lite 三页仍是静态 `data/family.ts`，尚未接 provider 的 `/family`
+
+## 下一步：每日天气与穿衣提醒
+
+待拍板（未定前不动手，见仓根 ROADMAP 的规则）：
+
+- 天气归属：作为 provider 的 `internal/weather`，还是独立 `qtcloud-weather` 仓（新能力默认不落本仓，去处未定先问）
+- 数据源与位置：哪家天气 API、密钥放哪、按家庭地址固定还是按成员
+- 提醒通道：微信小程序订阅消息、微信/飞书机器人，或第一版只在 lite/studio 页面展示
+
+若落在本仓（假设留 Go，语言形态仍按仓根 ROADMAP 的待拍板项）：
+
+- [ ] `internal/weather`：上游客户端 + 穿衣规则（温度、温差、降雨、风速、紫外线 → 增/减衣建议）+ 当日结果缓存/快照；规则用固定夹具单测，不调真实 API
+- [ ] 接口：`GET /weather/today`（或挂 `/family/families/{id}/weather`），沿用 `handler.WriteJSON` 与统一错误体；上游失败不静默，有上次结果则回旧值并标 stale
+- [ ] 每日计算：`manifests/terraform/fc.tf` 新增 FC timer 触发器（cron + 时区），Go 侧加定时入口处理 timer event；此前可先用 GitHub Actions schedule 调 HTTP 接口兜底
+- [ ] 提醒投递：定下通道后加 channel 抽象；第一版先落一条 family event / 天气快照，通道拍板后再接推送
+- [ ] 配置：`QTFOUNDER_WEATHER_API_KEY`、`QTFOUNDER_WEATHER_LOCATION`、`QTFOUNDER_WEATHER_STORE`（或复用 `FamilyStore`）；密钥走 GitHub secrets → FC 环境变量，不进仓库
+- [ ] 测试与验证：`go build ./... && go vet ./... && go test ./...`；`deploy-provider.yml` 发版；线上 `/version` 与 tag 对齐
+
+## 家庭记忆收口
+
+- [ ] `/family` 鉴权：补 `Authorization` 校验，按端位现有账号口径统一
+- [ ] 持久化：定线上存储（FC 本地盘不跨实例），配 `QTFOUNDER_FAMILY_STORE` 或换共享存储
+- [ ] 提醒开关落地：`remindDeadline`、`remindLocation` 与天气提醒接入投递通道
+- [ ] 端位接线：lite 与 studio 走同一套 `/family` 接口和错误口径
+
+## 不做
+
+- 端位各存一份计算，或只在端位本地算
+- 天气 / 家庭数据只在端位本地保存
+- 三类接口没分完前写抽象层（模型调用、数据读写、任务编排，见仓根 ROADMAP）
+
+## 验收
+
+- 端位（lite / studio / cli）指向同一个 provider，同一动作结果形状一致
+- 天气接口断网或上游坏时，返回明确错误或带 stale 标记的旧值，不静默
+- 每日提醒按时送达所选通道，不依赖端位常驻
+- 线上 `/family` 无凭据不放行，家庭数据持久化可验证
+
+## 已知偏差
+
+- `src/provider/docs/dev-guide/roadmap.md` 已删除，路线图正本收回到本文件
