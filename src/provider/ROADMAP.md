@@ -2,13 +2,14 @@
 
 家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
 
-## 现状（2026-12-25，`provider/v0.1.0-alpha.6`）
+## 现状（2026-12-25，`provider/v0.1.0-alpha.7`）
 
 - 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`、`/weather/today`；`/family/*` 与 `/weather/*` 全部经 `RequireAuth` 回查身份云
 - `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
 - `internal/weather`：Open-Meteo 当日天气 + 规则穿衣建议 + 按天缓存；上游失败回旧快照并标 `stale`
+- 定时：FC timer 触发器 `weather-daily`（`@every 1h`，payload `weather-refresh`）触发按天刷新
 - 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
-- 没有：定时触发器、推送通道（每日定时计算与提醒投递在 alpha.7）
+- 没有：推送通道（第一版提醒走端位页面展示）
 
 已知缺口：
 
@@ -18,14 +19,14 @@
 
 ## 版本计划
 
-当前：`provider/v0.1.0-alpha.6`（0.1.0 预发布系列已开）
+当前：`provider/v0.1.0-alpha.7`（0.1.0 预发布系列已开）
 目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
 | `provider/v0.1.0-alpha.5`（已发） | 家庭记忆收口 | `/family` 鉴权、补测试；持久化待拍板后另发 |
 | `provider/v0.1.0-alpha.6`（已发） | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级 |
-| `provider/v0.1.0-alpha.7` | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关落地（推送通道后置） |
+| `provider/v0.1.0-alpha.7`（已发） | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关落地（`remindWeather`；推送通道后置） |
 | `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
 | `provider/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完成验收（线上 `/version`、鉴权、持久化、断网降级） |
 | `provider/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
@@ -51,8 +52,8 @@ provider 留 Go（语言形态已定）；天气落在本仓：
 
 - [x] `internal/weather`：上游客户端 + 穿衣规则（温度、温差、降雨、风速、紫外线 → 增/减衣建议）+ 当日结果缓存/快照；规则用固定夹具单测，不调真实 API（`alpha.6` 完成）
 - [x] 接口：`GET /weather/today`，沿用 `handler.WriteJSON` 与统一错误体；上游失败不静默，有上次结果则回旧值并标 `stale`，无旧值回 502 `weather_upstream_unavailable`（`alpha.6` 完成）
-- [ ] 每日计算：`manifests/terraform/fc.tf` 新增 FC timer 触发器（cron + 时区），Go 侧加定时入口处理 timer event；此前可先用 GitHub Actions schedule 调 HTTP 接口兜底
-- [ ] 提醒投递：第一版先落一条 family event / 天气快照，推送通道拍板后再接
+- [x] 每日计算：`manifests/terraform/fc.tf` 新增 FC timer 触发器 `weather-daily`（`@every 1h`），`TimerRefresh` 识别事件回调 `Weather.Today`，按天缓存（`alpha.7` 完成）
+- [x] 提醒投递：第一版页面展示（端位拉 `GET /weather/today`，天气快照按天缓存）；消息推送通道后置
 - [x] 配置：`QTFOUNDER_WEATHER_LOCATION`、`QTFOUNDER_WEATHER_LAT`、`QTFOUNDER_WEATHER_LON`、`QTFOUNDER_WEATHER_STORE`、`QTFOUNDER_WEATHER_API_BASE_URL`；Open-Meteo 免密钥，`fc.tf` 写入默认地点/坐标（`alpha.6` 完成）
 - [x] 测试与验证：`go build ./... && go vet ./... && go test ./...`；`deploy-provider.yml` 发版；线上 `/version` 与 tag 对齐（`alpha.6` 完成）
 
@@ -60,7 +61,7 @@ provider 留 Go（语言形态已定）；天气落在本仓：
 
 - [x] `/family` 鉴权：`/family/` 子树统一经 `RequireAuth` 回查身份云，401/502 口径同 `/me`（`alpha.5` 完成）
 - [ ] 持久化：定线上存储（FC 本地盘不跨实例），配 `QTFOUNDER_FAMILY_STORE` 或换共享存储
-- [ ] 提醒开关落地：`remindDeadline`、`remindLocation` 与天气提醒接入投递通道
+- [ ] 提醒开关接入投递通道：`remindDeadline`、`remindLocation`、`remindWeather` 字段已在，待推送通道拍板后接线
 - [ ] 端位接线：lite 与 studio 走同一套 `/family` 接口和错误口径
 
 ## 不做

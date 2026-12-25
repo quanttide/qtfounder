@@ -14,6 +14,7 @@ type Family struct {
 	AreaRules      map[string]string `json:"areaRules"` // 驿站关键词 → 区域
 	RemindDeadline bool              `json:"remindDeadline"`
 	RemindLocation bool              `json:"remindLocation"`
+	RemindWeather  bool              `json:"remindWeather"`
 }
 
 // Event 是家庭时间线上的一条记录。字段名对齐原型：时间用 t，其余沿用。
@@ -33,6 +34,7 @@ type FamilyPatch struct {
 	AreaRules      *map[string]string `json:"areaRules"`
 	RemindDeadline *bool              `json:"remindDeadline"`
 	RemindLocation *bool              `json:"remindLocation"`
+	RemindWeather  *bool              `json:"remindWeather"`
 }
 
 // cloneFamily 深拷贝家庭档案：切片与 map 都复制，读出去的副本不会改到存储。

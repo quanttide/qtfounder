@@ -275,7 +275,7 @@ func TestHandlerUpdateAndDelete(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	resp, body = doJSON(t, http.MethodPut, srv.URL+"/family/families/"+created.ID, `{"name":"一家四口","remindDeadline":true}`)
+	resp, body = doJSON(t, http.MethodPut, srv.URL+"/family/families/"+created.ID, `{"name":"一家四口","remindDeadline":true,"remindWeather":true}`)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("更新 status = %d, want 200 (%.200s)", resp.StatusCode, body)
 	}
@@ -283,7 +283,7 @@ func TestHandlerUpdateAndDelete(t *testing.T) {
 	if err := json.Unmarshal(body, &updated); err != nil {
 		t.Fatal(err)
 	}
-	if updated.Name != "一家四口" || !updated.RemindDeadline {
+	if updated.Name != "一家四口" || !updated.RemindDeadline || !updated.RemindWeather {
 		t.Fatalf("更新结果 = %s", body)
 	}
 

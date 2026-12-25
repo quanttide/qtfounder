@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/config"
@@ -260,6 +261,59 @@ func TestWeatherRequiresAuth(t *testing.T) {
 	}
 	if !strings.Contains(body, `"code":"authorization_required"`) {
 		t.Fatalf("body = %s", body)
+	}
+}
+
+func TestTimerRefresh(t *testing.T) {
+	var hits int32
+	weatherSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		_, _ = w.Write([]byte(`{"daily":{"time":["2026-12-25"],"temperature_2m_max":[7.9],"temperature_2m_min":[1.5],"precipitation_probability_max":[100],"wind_speed_10m_max":[19.6],"uv_index_max":[4],"weather_code":[55]}}`))
+	}))
+	defer weatherSrv.Close()
+	up := startMockUpstream(t, nil)
+	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{
+		APIBaseURL:        up.URL,
+		WeatherAPIBaseURL: weatherSrv.URL,
+	})))
+	defer srv.Close()
+
+	postTimer := func() int {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodPost, srv.URL+"/", strings.NewReader(`{"triggerName":"weather-daily","payload":"weather-refresh"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close() //nolint:errcheck
+		return resp.StatusCode
+	}
+	if code := postTimer(); code != http.StatusNoContent {
+		t.Fatalf("timer status = %d, want 204", code)
+	}
+	// 同一天再次触发命中缓存，不应再打上游。
+	if code := postTimer(); code != http.StatusNoContent {
+		t.Fatalf("timer again status = %d, want 204", code)
+	}
+	if got := atomic.LoadInt32(&hits); got != 1 {
+		t.Fatalf("weather 上游请求次数 = %d, want 1", got)
+	}
+
+	// 普通 POST 不应被当 timer 事件：走原路由，未知路径仍 404。
+	req, err := http.NewRequest(http.MethodPost, srv.URL+"/unknown", strings.NewReader(`{"x":1}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("普通 POST 未知路径 status = %d, want 404", resp.StatusCode)
 	}
 }
 

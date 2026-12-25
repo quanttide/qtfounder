@@ -66,3 +66,17 @@ resource "alicloud_fcv3_trigger" "http" {
     methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
   })
 }
+
+# 定时触发器：每小时投递一次事件（payload=weather-refresh）；
+# weather.Service 按天缓存，同一天只真正请求一次上游，每小时触发兼作跨日与失败重试。
+resource "alicloud_fcv3_trigger" "timer" {
+  function_name = alicloud_fcv3_function.this.function_name
+  trigger_name  = "weather-daily"
+  trigger_type  = "timer"
+  qualifier     = "LATEST"
+  trigger_config = jsonencode({
+    cronExpression = "@every 1h"
+    enable         = true
+    payload        = "weather-refresh"
+  })
+}

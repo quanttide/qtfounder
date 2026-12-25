@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [0.1.0-alpha.7] - 2026-12-25
+
+### Added
+
+- 每日计算：`manifests/terraform/fc.tf` 新增 FC timer 触发器 `weather-daily`（`@every 1h`，payload `weather-refresh`）；自定义运行时事件经 `middleware.TimerRefresh` 识别（POST body 含 payload）并调用 `weather.Service.Today`，按天缓存、同一天只取一次上游
+- 家庭模型新增 `remindWeather` 提醒开关（bool，缺省 `false`；`FamilyPatch` 可部分更新），与 `remindDeadline` / `remindLocation` 并列
+- 测试：`cmd/server` 补 timer 触发（204、同日只打一次上游、普通 POST 不误触发）；family 单测与仓根 e2e 补 `remindWeather`
+
+### Changed
+
+- `cmd/server`：`buildRouter` 返回 `http.Handler`，外层挂 `TimerRefresh`；正常路由不受影响
+- `docs/api-reference/provider.md`：Family 提醒开关字段说明与天气每日刷新；`/version` 样例同步到 `0.1.0-alpha.7`
+
 ## [0.1.0-alpha.6] - 2026-12-25
 
 ### Added

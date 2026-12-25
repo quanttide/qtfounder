@@ -7,6 +7,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -29,7 +30,7 @@ func main() {
 }
 
 // buildRouter 组装路由。身份只有一个上游：qtcloud-auth（<API_BASE_URL>/qtcloud-auth）。
-func buildRouter(cfg *config.Config) *http.ServeMux {
+func buildRouter(cfg *config.Config) http.Handler {
 	mux := http.NewServeMux()
 
 	// 探活：FC 健康检查探它，必须 2xx 且不依赖任何上游
@@ -69,5 +70,11 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 	weather.NewHandler(weatherSvc).Register(weatherMux)
 	mux.Handle("/weather/", middleware.RequireAuth(auth)(weatherMux))
 
-	return mux
+	// FC timer 触发：事件 payload 为 weather-refresh 时调一次 Weather.Today（按天缓存，
+	// 同一天只真正取一次上游）；无事件时不影响正常路由。
+	refresh := func(ctx context.Context) error {
+		_, err := weatherSvc.Today(ctx)
+		return err
+	}
+	return middleware.TimerRefresh("weather-refresh", refresh)(mux)
 }

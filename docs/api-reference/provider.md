@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 
 **响应**：
 ```json
-{"version": "0.1.0-alpha.6"}
+{"version": "0.1.0-alpha.7"}
 ```
 
 ### GET /me
@@ -85,6 +85,8 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 | `GET /family/families/{id}/events` | 事件列表 |
 | `POST /family/families/{id}/events` | 追加事件（201） |
 
+Family 的提醒开关字段：`remindDeadline`、`remindLocation`、`remindWeather`（均为 bool，缺省 `false`）。
+
 ### GET /weather/today
 
 当日天气与穿衣建议，需带 `Authorization`。上游取 Open-Meteo 当日六项指标（免密钥），按规则表算建议（不接大模型），同一天命中快照不重复请求上游；上游失败时若有旧快照回旧值并标 `stale`，没有旧快照则 502 `weather_upstream_unavailable`。
@@ -113,6 +115,8 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
   "fetchedAt": "2026-12-25T08:00:00+08:00"
 }
 ```
+
+每日刷新：FC timer 触发器 `weather-daily` 每小时投递 `weather-refresh`（自定义运行时事件经 `TimerRefresh` 识别，回调 204）；同一天命中缓存只真正请求一次上游，失败可在下一次触发时重试。
 
 配置：`QTFOUNDER_WEATHER_LOCATION`（默认上海）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 31.2304 / 121.4737）、`QTFOUNDER_WEATHER_STORE`（可选 JSON 快照路径）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。
 

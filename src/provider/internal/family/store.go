@@ -198,6 +198,9 @@ func (s *Store) UpdateFamily(id string, p FamilyPatch) (*Family, error) {
 	if p.RemindLocation != nil {
 		f.RemindLocation = *p.RemindLocation
 	}
+	if p.RemindWeather != nil {
+		f.RemindWeather = *p.RemindWeather
+	}
 	normalizeFamily(f)
 	s.saveLocked()
 	return cloneFamily(f), nil

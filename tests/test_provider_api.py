@@ -62,6 +62,7 @@ def test_新建家庭时补齐空集合(provider):
     assert family["areaRules"] == {}
     assert family["remindDeadline"] is False
     assert family["remindLocation"] is False
+    assert family["remindWeather"] is False
 
 
 def test_列出家庭带计数(provider):
@@ -104,12 +105,13 @@ def test_部分更新只动给了的字段(provider):
         provider,
         "PUT",
         "/family/families/" + created["id"],
-        {"name": "新名", "members": ["乙", "丙"], "remindDeadline": True},
+        {"name": "新名", "members": ["乙", "丙"], "remindDeadline": True, "remindWeather": True},
     )
     assert status == 200
     assert patched["name"] == "新名"
     assert patched["members"] == ["乙", "丙"]
     assert patched["remindDeadline"] is True
+    assert patched["remindWeather"] is True
     assert patched["locations"] == []
 
     status, _, payload = authed_json(provider, "PUT", "/family/families/fam_missing", {"name": "x"})
