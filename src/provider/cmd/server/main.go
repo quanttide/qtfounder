@@ -1,6 +1,7 @@
 // qtfounder provider：量潮创始人工作台服务端。
 //
-// 对外只剩三件：GET /healthz（探活）、GET /version（发版验收）、GET /me（账号）。
+// 对外：GET /healthz（探活）、GET /version（发版验收）、GET /me（账号）
+// 与 /family/* 家庭记忆（需身份，回查身份云）。
 // 创作数据接口（/chapters、/chapters/{id}、/memory）与自签 JWT 鉴权已删除：
 // fiction/memory 数据源架构作废，账号改由身份云 qtcloud-auth 担当。
 package main
@@ -43,11 +44,16 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 		_, _ = fmt.Fprintf(w, `{"version":%q}`, version.Version)
 	})
 
-	// 账号：一律回查身份云，本服务不判身份
-	mux.HandleFunc("GET /me", handler.NewMeHandler(identity.New(cfg.AuthBase())).ServeHTTP)
+	// 账号与家庭记忆共用一个身份判定：一律回查身份云，本服务不判身份
+	auth := identity.New(cfg.AuthBase())
+	mux.HandleFunc("GET /me", handler.NewMeHandler(auth).ServeHTTP)
 
-	// 家庭记忆：/family 下的家庭与事件；缺省纯内存，配了 QTFOUNDER_FAMILY_STORE 才落盘
-	family.NewHandler(family.NewStore(cfg.FamilyStore)).Register(mux)
+	// 家庭记忆：/family 下的家庭与事件，全部要求身份；
+	// 缺省纯内存，配了 QTFOUNDER_FAMILY_STORE 才落盘。
+	// 子 mux 保留路径，由 RequireAuth 统一挡在进入 family 前。
+	familyMux := http.NewServeMux()
+	family.NewHandler(family.NewStore(cfg.FamilyStore)).Register(familyMux)
+	mux.Handle("/family/", middleware.RequireAuth(auth)(familyMux))
 
 	return mux
 }

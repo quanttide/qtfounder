@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.1.0-alpha.5] - 2026-12-25
+
+### Added
+
+- `/family/*` 接入身份云鉴权：`/family/` 子树所有路由须带 `Authorization`，先由 `middleware.RequireAuth` 回查 `qtcloud-auth`；失败沿用 toolkit 的 401（`authorization_required` / `token_revoked` / `token_expired`）与 502 `auth_upstream_unavailable`，不放行
+- 测试：`cmd/server` 补 `/family` 无凭据 401、带令牌 200、上游故障 502 用例；仓根 e2e 启本地身份云 mock，家庭记忆用例统一带 `Authorization`
+
+### Changed
+
+- `cmd/server` 路由：`/family/` 挂到鉴权中间件后的子 mux；`/healthz`、`/version`、`/me` 语义未动
+- `docs/api-reference/provider.md`：补 `/family/*` 端点与鉴权要求，`/version` 样例同步到 `0.1.0-alpha.5`
+
 ## [0.1.0-alpha.4] - 2026-12-21
 
 ### Changed

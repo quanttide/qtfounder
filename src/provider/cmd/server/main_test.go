@@ -216,6 +216,42 @@ func TestMeUpstreamDown(t *testing.T) {
 	}
 }
 
+// /family 全部接口都要求身份：无凭据 401、带有效令牌放行、上游故障 502 不放行。
+func TestFamilyRequiresAuth(t *testing.T) {
+	srv := newTestServer(t, nil)
+	resp, body := get(t, srv.URL+"/family/families", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("无凭据 status = %d, want 401 (body=%.200s)", resp.StatusCode, body)
+	}
+	if !strings.Contains(body, `"code":"authorization_required"`) {
+		t.Fatalf("body = %s", body)
+	}
+	if resp.Header.Get("WWW-Authenticate") == "" {
+		t.Fatal("401 缺 WWW-Authenticate 挑战头")
+	}
+
+	resp, body = get(t, srv.URL+"/family/families", "Bearer qtpat_demo")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("带令牌 status = %d, want 200 (body=%.200s)", resp.StatusCode, body)
+	}
+	if !strings.Contains(body, `"families":[]`) {
+		t.Fatalf("body = %s", body)
+	}
+}
+
+func TestFamilyAuthUpstreamDown(t *testing.T) {
+	srv := newTestServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+	resp, body := get(t, srv.URL+"/family/families", "Bearer qtpat_demo")
+	if resp.StatusCode != http.StatusBadGateway {
+		t.Fatalf("上游 500 status = %d, want 502 (body=%.200s)", resp.StatusCode, body)
+	}
+	if !strings.Contains(body, `"code":"auth_upstream_unavailable"`) {
+		t.Fatalf("body = %s", body)
+	}
+}
+
 // 已删的创作数据接口必须真的不在（过时接口全部下线）。
 func TestRemovedRoutes(t *testing.T) {
 	srv := newTestServer(t, nil)

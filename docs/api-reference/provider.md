@@ -1,6 +1,6 @@
 # Provider API 参考
 
-账号服务（`src/provider/`，Go）。对外只有三条接口：探活、版本、当前账号。
+账号与家庭记忆服务（`src/provider/`，Go）。对外接口：探活、版本、当前账号与 `/family/*` 家庭记忆 REST。
 
 创作数据接口（`/chapters`、`/chapters/{id}`、`/memory`）与自签 JWT 鉴权已在 `0.1.0-alpha.2` 删除；两类请求现在返回 404。
 
@@ -15,7 +15,7 @@ QTFOUNDER_API_BASE_URL=https://api.quanttide.com \
 
 ## 鉴权
 
-身份判定不本地化：本服务不签令牌、不存密钥、不缓存，只把请求头 `Authorization` 原样交给身份云 `qtcloud-auth` 回查：
+身份判定不本地化：本服务不签令牌、不存密钥、不缓存，只把请求头 `Authorization` 原样交给身份云 `qtcloud-auth` 回查。`/me` 与 `/family/*` 都要身份，`/family/` 子树统一由 `RequireAuth` 中间件挡在进入处理器前：
 
 ```bash
 curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 
 **响应**：
 ```json
-{"version": "0.1.0-alpha.2"}
+{"version": "0.1.0-alpha.5"}
 ```
 
 ### GET /me
@@ -70,6 +70,20 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 | `nickname` / `picture` | 展示用 |
 | `role` | 平台角色（`admin` 或空），判管理员只看它，本服务不维护名单 |
 | `updated_at` | 身份云实际回的是账号创建时间，不是最后更新时间 |
+
+### /family/families、/family/families/{id} 与 /family/families/{id}/events
+
+家庭记忆 REST。`/family/` 子树全部需带 `Authorization: Bearer <token>`，由 `RequireAuth` 中间件提前把 `Authorization` 交身份云回查；未带、无效或上游故障的响应口径同下「错误」。
+
+| 方法与路径 | 说明 |
+|------------|------|
+| `GET /family/families` | 列出家庭（`{"families":[],"count":0}`） |
+| `POST /family/families` | 创建家庭（201 + `Location`，非法 400，冲突 409） |
+| `GET /family/families/{id}` | 取单个家庭（不存在 404） |
+| `PUT /family/families/{id}` | 部分更新家庭（缺省字段不动） |
+| `DELETE /family/families/{id}` | 删除家庭（204） |
+| `GET /family/families/{id}/events` | 事件列表 |
+| `POST /family/families/{id}/events` | 追加事件（201） |
 
 ## 错误
 

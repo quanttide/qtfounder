@@ -11,9 +11,11 @@ import os
 import shutil
 import socket
 import subprocess
+import threading
 import time
 import urllib.request
 from collections.abc import Callable, Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -142,6 +144,38 @@ def cli(tmp_path: Path, qtfounder_bin: Path) -> Cli:
 # ---------- provider ----------
 
 
+class _IdentityMockHandler(BaseHTTPRequestHandler):
+    """本地身份云 mock：/qtcloud-auth/userinfo 认 Bearer 头就回固定账号。"""
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path == "/qtcloud-auth/userinfo" and self.headers.get("Authorization"):
+            status, payload = 200, {"sub": "sub-e2e", "username": "tester", "nickname": "端到端测试"}
+        else:
+            status, payload = 401, {"error": "invalid_token"}
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args) -> None:
+        return
+
+
+@pytest.fixture(scope="session")
+def mock_identity_url() -> Iterator[str]:
+    """本机起一个身份云 mock：provider 的 /family 鉴权不再打真实上游。"""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _IdentityMockHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
@@ -226,9 +260,9 @@ def provider_bin(tmp_path_factory) -> Path:
 
 
 @pytest.fixture()
-def provider(provider_bin: Path) -> Iterator[str]:
+def provider(provider_bin: Path, mock_identity_url: str) -> Iterator[str]:
     """纯内存的 provider：缺省不落盘，每条用例一个干净的服务。"""
-    server = Provider(provider_bin).start()
+    server = Provider(provider_bin, {"QTFOUNDER_API_BASE_URL": mock_identity_url}).start()
     try:
         yield server.base_url
     finally:
@@ -236,12 +270,16 @@ def provider(provider_bin: Path) -> Iterator[str]:
 
 
 @pytest.fixture()
-def launch_provider(provider_bin: Path) -> Iterator[Callable[..., Provider]]:
+def launch_provider(
+    provider_bin: Path, mock_identity_url: str
+) -> Iterator[Callable[..., Provider]]:
     """需要自定义环境变量或重启的用例用它：`launch(**env)` 回 Provider 实例。"""
     servers: list[Provider] = []
 
     def launch(**env: str) -> Provider:
-        server = Provider(provider_bin, env).start()
+        defaults = {"QTFOUNDER_API_BASE_URL": mock_identity_url}
+        defaults.update(env)
+        server = Provider(provider_bin, defaults).start()
         servers.append(server)
         return server
 

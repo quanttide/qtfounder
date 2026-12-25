@@ -2,28 +2,28 @@
 
 家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
 
-## 现状（2026-12-25，`provider/v0.1.0-alpha.4`）
+## 现状（2026-12-25，`provider/v0.1.0-alpha.5`）
 
-- 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`
+- 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`；`/family/*` 全部经 `RequireAuth` 回查身份云
 - `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
 - 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
 - 没有：定时触发器、推送通道、天气能力
 
 已知缺口：
 
-- 线上 `/family` 未接鉴权，匿名可读写，需要补身份校验
+
 - FC 未配 `QTFOUNDER_FAMILY_STORE`，线上是纯内存存储，实例重启或多实例时数据会丢；持久化方案待拍板
 - `remindDeadline` / `remindLocation` 只是 Family 字段，没有对应的出站提醒发送
 - lite 三页仍是静态 `data/family.ts`，尚未接 provider 的 `/family`
 
 ## 版本计划
 
-当前：`provider/v0.1.0-alpha.4`（0.1.0 预发布系列已开）
+当前：`provider/v0.1.0-alpha.5`（0.1.0 预发布系列已开）
 目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
-| `provider/v0.1.0-alpha.5` | 家庭记忆收口 | `/family` 鉴权、持久化存储、补测试 |
+| `provider/v0.1.0-alpha.5`（已发） | 家庭记忆收口 | `/family` 鉴权、补测试；持久化待拍板后另发 |
 | `provider/v0.1.0-alpha.6` | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级（需先拍板天气归属与数据源） |
 | `provider/v0.1.0-alpha.7` | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关与投递通道（需先拍板通道） |
 | `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
@@ -58,7 +58,7 @@
 
 ## 家庭记忆收口
 
-- [ ] `/family` 鉴权：补 `Authorization` 校验，按端位现有账号口径统一
+- [x] `/family` 鉴权：`/family/` 子树统一经 `RequireAuth` 回查身份云，401/502 口径同 `/me`（`alpha.5` 完成）
 - [ ] 持久化：定线上存储（FC 本地盘不跨实例），配 `QTFOUNDER_FAMILY_STORE` 或换共享存储
 - [ ] 提醒开关落地：`remindDeadline`、`remindLocation` 与天气提醒接入投递通道
 - [ ] 端位接线：lite 与 studio 走同一套 `/family` 接口和错误口径
