@@ -34,6 +34,20 @@ def test_家庭接口无凭据是401(provider):
     assert any(key.lower() == "www-authenticate" for key in headers)
 
 
+def test_天气接口需身份并给出穿衣建议(provider):
+    status, _, payload = http_json(provider, "GET", "/weather/today")
+    assert status == 401
+    assert payload["error"]["code"] == "authorization_required"
+
+    status, _, payload = authed_json(provider, "GET", "/weather/today")
+    assert status == 200
+    assert payload["location"] == "上海"
+    assert payload["weather"]["tempMax"] == 7.9
+    assert payload["weather"]["description"] == "毛毛雨"
+    assert "带伞" in payload["advice"]["items"]
+    assert payload["stale"] is False
+
+
 def test_新建家庭时补齐空集合(provider):
     status, headers, family = authed_json(
         provider, "POST", "/family/families", {"name": "晨光家", "members": ["阿明"]}

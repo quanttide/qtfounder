@@ -16,6 +16,7 @@ import (
 	"github.com/quanttide-founder/qtfounder-provider/internal/handler"
 	"github.com/quanttide-founder/qtfounder-provider/internal/middleware"
 	"github.com/quanttide-founder/qtfounder-provider/internal/version"
+	"github.com/quanttide-founder/qtfounder-provider/internal/weather"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
@@ -54,6 +55,19 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 	familyMux := http.NewServeMux()
 	family.NewHandler(family.NewStore(cfg.FamilyStore)).Register(familyMux)
 	mux.Handle("/family/", middleware.RequireAuth(auth)(familyMux))
+
+	// 每日天气与穿衣建议：/weather 下全部接口要求身份；数据取 Open-Meteo（免密钥），
+	// 同一天命中快照，上游失败有旧快照回旧值并标 stale。
+	weatherSvc := weather.NewService(
+		weather.NewClient(cfg.WeatherAPIBaseURL),
+		weather.NewStore(cfg.WeatherStore),
+		cfg.WeatherLocation,
+		cfg.WeatherLat,
+		cfg.WeatherLon,
+	)
+	weatherMux := http.NewServeMux()
+	weather.NewHandler(weatherSvc).Register(weatherMux)
+	mux.Handle("/weather/", middleware.RequireAuth(auth)(weatherMux))
 
 	return mux
 }

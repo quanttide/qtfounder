@@ -39,8 +39,11 @@ resource "alicloud_fcv3_function" "this" {
   # 访问控制：本服务不签令牌、不存密钥，只把 Authorization 头回查身份云
   # （<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo）。上游是唯一身份来源。
   environment_variables = {
-    QTFOUNDER_ADDR         = ":9000"
-    QTFOUNDER_API_BASE_URL = var.api_base_url
+    QTFOUNDER_ADDR             = ":9000"
+    QTFOUNDER_API_BASE_URL     = var.api_base_url
+    QTFOUNDER_WEATHER_LOCATION = "上海"
+    QTFOUNDER_WEATHER_LAT      = "31.2304"
+    QTFOUNDER_WEATHER_LON      = "121.4737"
   }
 
   tags = {

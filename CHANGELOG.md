@@ -12,6 +12,7 @@
 
 - 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径
 
+- qtfounder-provider 0.1.0-alpha.6：每日天气与穿衣提醒接口——provider 新增 `internal/weather`（Open-Meteo 免密钥取当日指标 + 规则穿衣建议 + 按天缓存 + stale 回退）与需身份的 `GET /weather/today`；天气归属 provider、数据源 Open-Meteo、默认上海、提醒第一版只做接口给端位展示
 - qtfounder-provider 0.1.0-alpha.5：`/family/*` 全部接入身份云鉴权（`RequireAuth` 先回查 `qtcloud-auth`，匿名不可再读写家庭数据）；仓根 e2e 启本地身份云 mock
 - qtfounder-provider 0.1.0-alpha.3 与 qtfounder-lite 0.1.0-alpha.7：家庭记忆落成两端——provider 新增 `internal/family`（家庭与事件 REST、内存存储 + 可选 JSON 快照、并发测试）；lite 把设计原型做成快递 / 收纳 / 我的三页 tabBar（含类型化样例数据、配色令牌、自绘 tabBar 图标）
 - `STATUS.md` / `README.md` / `CONTRIBUTING.md` / `AGENTS.md` / `ROADMAP.md` 的 provider 备注纠正：清的是旧 fiction/memory 代码，端位保留让位新需求

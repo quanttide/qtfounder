@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [0.1.0-alpha.6] - 2026-12-25
+
+### Added
+
+- 每日天气与穿衣建议：`internal/weather`（`client.go` 调 Open-Meteo 取当日六项指标、`advice.go` 规则算建议、`store.go` 快照、`service.go` 按天缓存且上游失败回旧快照标 `stale`）；`GET /weather/today` 需身份，错误码 `weather_upstream_unavailable`（502）
+- 决策：天气归属 provider `internal/weather`；数据源 Open-Meteo（免密钥，默认上海 31.2304/121.4737，可 `QTFOUNDER_WEATHER_LOCATION`/`LAT`/`LON`/`API_BASE_URL` 覆盖）；提醒第一版只做接口给端位展示
+- 配置：`QTFOUNDER_WEATHER_LOCATION`、`QTFOUNDER_WEATHER_LAT`、`QTFOUNDER_WEATHER_LON`、`QTFOUNDER_WEATHER_STORE`、`QTFOUNDER_WEATHER_API_BASE_URL`；`manifests/terraform/fc.tf` 写入默认地点/坐标
+- 测试：`internal/weather` 单测（上游解析、规则表、同天缓存、stale 回退、快照持久化、handler 200/502）；`cmd/server` 补 `/weather/today` 无凭据 401；仓根 e2e 启本地天气 mock
+
+### Changed
+
+- `docs/api-reference/provider.md` / `index.md` 补 `/weather/today`；`/version` 样例同步到 `0.1.0-alpha.6`
+
 ## [0.1.0-alpha.5] - 2026-12-25
 
 ### Added

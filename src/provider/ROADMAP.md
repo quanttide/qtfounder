@@ -2,15 +2,15 @@
 
 家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
 
-## 现状（2026-12-25，`provider/v0.1.0-alpha.5`）
+## 现状（2026-12-25，`provider/v0.1.0-alpha.6`）
 
-- 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`；`/family/*` 全部经 `RequireAuth` 回查身份云
+- 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`、`/weather/today`；`/family/*` 与 `/weather/*` 全部经 `RequireAuth` 回查身份云
 - `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
+- `internal/weather`：Open-Meteo 当日天气 + 规则穿衣建议 + 按天缓存；上游失败回旧快照并标 `stale`
 - 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
-- 没有：定时触发器、推送通道、天气能力
+- 没有：定时触发器、推送通道（每日定时计算与提醒投递在 alpha.7）
 
 已知缺口：
-
 
 - FC 未配 `QTFOUNDER_FAMILY_STORE`，线上是纯内存存储，实例重启或多实例时数据会丢；持久化方案待拍板
 - `remindDeadline` / `remindLocation` 只是 Family 字段，没有对应的出站提醒发送
@@ -18,43 +18,43 @@
 
 ## 版本计划
 
-当前：`provider/v0.1.0-alpha.5`（0.1.0 预发布系列已开）
+当前：`provider/v0.1.0-alpha.6`（0.1.0 预发布系列已开）
 目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
 | `provider/v0.1.0-alpha.5`（已发） | 家庭记忆收口 | `/family` 鉴权、补测试；持久化待拍板后另发 |
-| `provider/v0.1.0-alpha.6` | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级（需先拍板天气归属与数据源） |
-| `provider/v0.1.0-alpha.7` | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关与投递通道（需先拍板通道） |
+| `provider/v0.1.0-alpha.6`（已发） | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级 |
+| `provider/v0.1.0-alpha.7` | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关落地（推送通道后置） |
 | `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
 | `provider/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完成验收（线上 `/version`、鉴权、持久化、断网降级） |
 | `provider/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
 
 约定：
 - 每版按 `deploy-provider.yml` 发 `provider/v*` tag，三处逐字对齐：tag、`internal/version/version.go`、`CHANGELOG` 最新小节。
-- 待拍板项未决时对应版本不开；若天气归属改走 `qtcloud-weather`，`alpha.6` / `alpha.7` 范围改为消费外部服务，不建 `internal/weather`。
+- 天气归属、数据源与提醒通道已于 2026-12-25 拍板（见下）；其余待拍板项未决时对应版本不开。
 - 预发布阶段按 alpha → beta → rc → 正式晋级；正式版由人拍板。
 
 ## 下一步：每日天气与穿衣提醒
 
-待拍板（未定前不动手，见仓根 ROADMAP 的规则）：
+### 已拍板（2026-12-25）
 
-- 天气归属：作为 provider 的 `internal/weather`，还是独立 `qtcloud-weather` 仓（新能力默认不落本仓，去处未定先问）
-- 数据源与位置：哪家天气 API、密钥放哪、按家庭地址固定还是按成员
-- 提醒通道：微信小程序订阅消息、微信/飞书机器人，或第一版只在 lite/studio 页面展示
+- 天气归属：作为 provider 的 `internal/weather`，不另开 `qtcloud-weather` 仓
+- 数据源与位置：Open-Meteo（免密钥），默认上海坐标 `31.2304, 121.4737`，`QTFOUNDER_WEATHER_LOCATION` / `LAT` / `LON` 可覆盖
+- 提醒通道：第一版只做接口给端位展示（端位拉 `GET /weather/today`），消息推送后置
 
 ### 决策：第一版不接大模型（2026-12-25）
 
 天气和穿衣建议是规则明确的确定性问题：天气 API 取字段、规则表算建议、模板填文案，不用大模型，保证结果可复现、单测可断言、没有调用成本和外部模型依赖。接口把「事实」与「文案」分开——返回结构化的 `weather` 与 `advice:{level,items,reason}`，`text` 由规则层模板拼出。以后若出现自然语言问穿衣或多因素个性化需求，再经 provider 的「模型调用」接口接入，只增强文案层，不改前端判断与测试；届时需等阶段二模型调用接口先开。
 
-若落在本仓（假设留 Go，语言形态仍按仓根 ROADMAP 的待拍板项）：
+provider 留 Go（语言形态已定）；天气落在本仓：
 
-- [ ] `internal/weather`：上游客户端 + 穿衣规则（温度、温差、降雨、风速、紫外线 → 增/减衣建议）+ 当日结果缓存/快照；规则用固定夹具单测，不调真实 API
-- [ ] 接口：`GET /weather/today`（或挂 `/family/families/{id}/weather`），沿用 `handler.WriteJSON` 与统一错误体；上游失败不静默，有上次结果则回旧值并标 stale
+- [x] `internal/weather`：上游客户端 + 穿衣规则（温度、温差、降雨、风速、紫外线 → 增/减衣建议）+ 当日结果缓存/快照；规则用固定夹具单测，不调真实 API（`alpha.6` 完成）
+- [x] 接口：`GET /weather/today`，沿用 `handler.WriteJSON` 与统一错误体；上游失败不静默，有上次结果则回旧值并标 `stale`，无旧值回 502 `weather_upstream_unavailable`（`alpha.6` 完成）
 - [ ] 每日计算：`manifests/terraform/fc.tf` 新增 FC timer 触发器（cron + 时区），Go 侧加定时入口处理 timer event；此前可先用 GitHub Actions schedule 调 HTTP 接口兜底
-- [ ] 提醒投递：定下通道后加 channel 抽象；第一版先落一条 family event / 天气快照，通道拍板后再接推送
-- [ ] 配置：`QTFOUNDER_WEATHER_API_KEY`、`QTFOUNDER_WEATHER_LOCATION`、`QTFOUNDER_WEATHER_STORE`（或复用 `FamilyStore`）；密钥走 GitHub secrets → FC 环境变量，不进仓库
-- [ ] 测试与验证：`go build ./... && go vet ./... && go test ./...`；`deploy-provider.yml` 发版；线上 `/version` 与 tag 对齐
+- [ ] 提醒投递：第一版先落一条 family event / 天气快照，推送通道拍板后再接
+- [x] 配置：`QTFOUNDER_WEATHER_LOCATION`、`QTFOUNDER_WEATHER_LAT`、`QTFOUNDER_WEATHER_LON`、`QTFOUNDER_WEATHER_STORE`、`QTFOUNDER_WEATHER_API_BASE_URL`；Open-Meteo 免密钥，`fc.tf` 写入默认地点/坐标（`alpha.6` 完成）
+- [x] 测试与验证：`go build ./... && go vet ./... && go test ./...`；`deploy-provider.yml` 发版；线上 `/version` 与 tag 对齐（`alpha.6` 完成）
 
 ## 家庭记忆收口
 

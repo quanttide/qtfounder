@@ -163,10 +163,53 @@ class _IdentityMockHandler(BaseHTTPRequestHandler):
         return
 
 
+class _WeatherMockHandler(BaseHTTPRequestHandler):
+    """本地 Open-Meteo mock：/v1/forecast 回一份固定当日天气。"""
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path.startswith("/v1/forecast"):
+            status = 200
+            payload = {
+                "daily": {
+                    "time": ["2026-12-25"],
+                    "temperature_2m_max": [7.9],
+                    "temperature_2m_min": [1.5],
+                    "precipitation_probability_max": [100],
+                    "wind_speed_10m_max": [19.6],
+                    "uv_index_max": [4.0],
+                    "weather_code": [55],
+                }
+            }
+        else:
+            status, payload = 404, {"error": "not_found"}
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args) -> None:
+        return
+
+
 @pytest.fixture(scope="session")
 def mock_identity_url() -> Iterator[str]:
     """本机起一个身份云 mock：provider 的 /family 鉴权不再打真实上游。"""
     server = ThreadingHTTPServer(("127.0.0.1", 0), _IdentityMockHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.fixture(scope="session")
+def mock_weather_url() -> Iterator[str]:
+    """本机起一个 Open-Meteo mock：天气接口不再请求真实上游。"""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _WeatherMockHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -260,9 +303,13 @@ def provider_bin(tmp_path_factory) -> Path:
 
 
 @pytest.fixture()
-def provider(provider_bin: Path, mock_identity_url: str) -> Iterator[str]:
+def provider(provider_bin: Path, mock_identity_url: str, mock_weather_url: str) -> Iterator[str]:
     """纯内存的 provider：缺省不落盘，每条用例一个干净的服务。"""
-    server = Provider(provider_bin, {"QTFOUNDER_API_BASE_URL": mock_identity_url}).start()
+    env = {
+        "QTFOUNDER_API_BASE_URL": mock_identity_url,
+        "QTFOUNDER_WEATHER_API_BASE_URL": mock_weather_url,
+    }
+    server = Provider(provider_bin, env).start()
     try:
         yield server.base_url
     finally:
@@ -271,13 +318,16 @@ def provider(provider_bin: Path, mock_identity_url: str) -> Iterator[str]:
 
 @pytest.fixture()
 def launch_provider(
-    provider_bin: Path, mock_identity_url: str
+    provider_bin: Path, mock_identity_url: str, mock_weather_url: str
 ) -> Iterator[Callable[..., Provider]]:
     """需要自定义环境变量或重启的用例用它：`launch(**env)` 回 Provider 实例。"""
     servers: list[Provider] = []
 
     def launch(**env: str) -> Provider:
-        defaults = {"QTFOUNDER_API_BASE_URL": mock_identity_url}
+        defaults = {
+            "QTFOUNDER_API_BASE_URL": mock_identity_url,
+            "QTFOUNDER_WEATHER_API_BASE_URL": mock_weather_url,
+        }
         defaults.update(env)
         server = Provider(provider_bin, defaults).start()
         servers.append(server)

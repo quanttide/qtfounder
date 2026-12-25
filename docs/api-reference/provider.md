@@ -1,6 +1,6 @@
 # Provider API 参考
 
-账号与家庭记忆服务（`src/provider/`，Go）。对外接口：探活、版本、当前账号与 `/family/*` 家庭记忆 REST。
+账号、家庭记忆与天气服务（`src/provider/`，Go）。对外接口：探活、版本、当前账号、`/family/*` 家庭记忆 REST 与 `/weather/today` 天气与穿衣建议。
 
 创作数据接口（`/chapters`、`/chapters/{id}`、`/memory`）与自签 JWT 鉴权已在 `0.1.0-alpha.2` 删除；两类请求现在返回 404。
 
@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 
 **响应**：
 ```json
-{"version": "0.1.0-alpha.5"}
+{"version": "0.1.0-alpha.6"}
 ```
 
 ### GET /me
@@ -84,6 +84,37 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 | `DELETE /family/families/{id}` | 删除家庭（204） |
 | `GET /family/families/{id}/events` | 事件列表 |
 | `POST /family/families/{id}/events` | 追加事件（201） |
+
+### GET /weather/today
+
+当日天气与穿衣建议，需带 `Authorization`。上游取 Open-Meteo 当日六项指标（免密钥），按规则表算建议（不接大模型），同一天命中快照不重复请求上游；上游失败时若有旧快照回旧值并标 `stale`，没有旧快照则 502 `weather_upstream_unavailable`。
+
+**响应**（200）：
+```json
+{
+  "date": "2026-12-25",
+  "location": "上海",
+  "weather": {
+    "tempMin": 1.5,
+    "tempMax": 7.9,
+    "precipitationProbability": 100,
+    "windSpeedMax": 19.6,
+    "uvIndexMax": 4,
+    "weatherCode": 55,
+    "description": "毛毛雨"
+  },
+  "advice": {
+    "level": "寒冷",
+    "items": ["厚外套", "带伞"],
+    "reason": "降水概率 100%",
+    "text": "今天毛毛雨，2~8°C，建议厚外套、带伞。"
+  },
+  "stale": false,
+  "fetchedAt": "2026-12-25T08:00:00+08:00"
+}
+```
+
+配置：`QTFOUNDER_WEATHER_LOCATION`（默认上海）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 31.2304 / 121.4737）、`QTFOUNDER_WEATHER_STORE`（可选 JSON 快照路径）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。
 
 ## 错误
 

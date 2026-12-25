@@ -4,7 +4,7 @@ qtfounder 的接口目前只有 Provider API 一类：
 
 ## Provider API（HTTP 服务）
 
-`src/provider/`（Go）——账号与家庭记忆服务：把请求头里的凭据交由身份云 `qtcloud-auth` 回查，返回当前账号；`/family/*` 提供家庭与事件 REST。创作数据接口（`/chapters`、`/chapters/{id}`、`/memory`）已在 `0.1.0-alpha.2` 删除。
+`src/provider/`（Go）——账号、家庭记忆与天气服务：把请求头里的凭据交由身份云 `qtcloud-auth` 回查，返回当前账号；`/family/*` 提供家庭与事件 REST；`/weather/today` 提供当日天气与穿衣建议。创作数据接口（`/chapters`、`/chapters/{id}`、`/memory`）已在 `0.1.0-alpha.2` 删除。
 
 | 端点 | 说明 |
 |------|------|
@@ -12,8 +12,9 @@ qtfounder 的接口目前只有 Provider API 一类：
 | `GET /version` | 发版本号（免鉴权，与 `provider/v*` tag 逐字对齐） |
 | `GET /me` | 当前账号（把 `Authorization` 交身份云回查） |
 | `/family/*` | 家庭与事件 REST（全部需鉴权） |
+| `GET /weather/today` | 当日天气与穿衣建议（需鉴权） |
 
-`GET /healthz` 与 `GET /version` 免鉴权，其余一律要 `Authorization: Bearer <token>`。`/me` 与 `/family/*` 都回查身份云；身份判定不本地化：令牌向身份云领取，本服务不签令牌、不存密钥、不缓存。
+`GET /healthz` 与 `GET /version` 免鉴权，其余一律要 `Authorization: Bearer <token>`。`/me`、`/family/*` 与 `/weather/*` 都回查身份云；身份判定不本地化：令牌向身份云领取，本服务不签令牌、不存密钥、不缓存。
 
 详细定义见 [provider.md](provider.md)。
 
@@ -21,6 +22,7 @@ qtfounder 的接口目前只有 Provider API 一类：
 
 - 身份：身份云 `qtcloud-auth`（`<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo`，唯一上游）
 - 数据源：fiction/memory 两个环境变量契约随创作数据接口一并删除；家庭记忆目前为内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
+- 天气上游：Open-Meteo（免密钥，默认上海坐标；`QTFOUNDER_WEATHER_LOCATION` / `LAT` / `LON` / `STORE` / `API_BASE_URL` 可覆盖）
 
 ## CLI（命令行）
 

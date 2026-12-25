@@ -252,6 +252,17 @@ func TestFamilyAuthUpstreamDown(t *testing.T) {
 	}
 }
 
+func TestWeatherRequiresAuth(t *testing.T) {
+	srv := newTestServer(t, nil)
+	resp, body := get(t, srv.URL+"/weather/today", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("无凭据 status = %d, want 401 (body=%.200s)", resp.StatusCode, body)
+	}
+	if !strings.Contains(body, `"code":"authorization_required"`) {
+		t.Fatalf("body = %s", body)
+	}
+}
+
 // 已删的创作数据接口必须真的不在（过时接口全部下线）。
 func TestRemovedRoutes(t *testing.T) {
 	srv := newTestServer(t, nil)
