@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'config.dart';
+import 'repos/auth_repository.dart';
 import 'repos/family_repository.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'token_store.dart';
 
 void main() {
@@ -16,19 +18,22 @@ void main() {
 
 /// studio 入口：连 provider 的家庭记忆。
 ///
-/// 令牌来源：`--dart-define=QTFOUNDER_API_TOKEN` 有值则直接用；否则读本机存储；
-/// 都没有时展示粘贴令牌页，令牌只留在本机浏览器，不随构建产物下发。
+/// 账号体系：走身份云 qtcloud-auth 的 OAuth 密码模式登录换 access_token，
+/// 令牌只存本机（Web 端 localStorage）；未登录先展示登录页。
+/// `--dart-define=QTFOUNDER_API_TOKEN` 有值时直接作为默认令牌（本地联调用）。
 class StudioApp extends StatefulWidget {
   const StudioApp({
     super.key,
     required this.config,
     this.source,
     this.tokenStore,
+    this.auth,
   });
 
   final AppConfig config;
   final FamilySource? source;
   final TokenStore? tokenStore;
+  final AuthRepository? auth;
 
   @override
   State<StudioApp> createState() => _StudioAppState();
@@ -36,6 +41,8 @@ class StudioApp extends StatefulWidget {
 
 class _StudioAppState extends State<StudioApp> {
   late final TokenStore _tokenStore = widget.tokenStore ?? PrefsTokenStore();
+  late final AuthRepository _auth =
+      widget.auth ?? AuthRepository(config: widget.config, store: _tokenStore);
 
   bool _loading = true;
   String _token = '';
@@ -54,7 +61,7 @@ class _StudioAppState extends State<StudioApp> {
   Future<void> _loadStoredToken() async {
     String stored;
     try {
-      stored = await _tokenStore.read();
+      stored = await _auth.token();
     } catch (_) {
       stored = '';
     }
@@ -67,23 +74,18 @@ class _StudioAppState extends State<StudioApp> {
     });
   }
 
-  Future<void> _submitToken(String token) async {
-    final trimmed = token.trim();
-    if (trimmed.isEmpty) {
-      return;
-    }
-    await _tokenStore.write(trimmed);
+  void _onLoggedIn(String token) {
     if (!mounted) {
       return;
     }
-    setState(() => _token = trimmed);
+    setState(() => _token = token);
   }
 
   Future<void> _signOut() async {
     try {
-      await _tokenStore.clear();
+      await _auth.logout();
     } catch (_) {
-      // 清本机存储失败不阻塞回到粘贴页
+      // 清本机存储失败不阻塞回到登录页
     }
     if (!mounted) {
       return;
@@ -116,106 +118,8 @@ class _StudioAppState extends State<StudioApp> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!config.hasToken) {
-      return TokenPage(onSubmit: _submitToken);
+      return LoginScreen(auth: _auth, onLoggedIn: _onLoggedIn);
     }
     return HomeScreen(source: familySource, onSignOut: _signOut);
-  }
-}
-
-/// 粘贴个人访问令牌页：令牌只存在本机。
-class TokenPage extends StatefulWidget {
-  const TokenPage({super.key, required this.onSubmit});
-
-  final Future<void> Function(String token) onSubmit;
-
-  @override
-  State<TokenPage> createState() => _TokenPageState();
-}
-
-class _TokenPageState extends State<TokenPage> {
-  final _controller = TextEditingController();
-  bool _submitting = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final token = _controller.text.trim();
-    if (token.isEmpty || _submitting) {
-      return;
-    }
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    try {
-      await widget.onSubmit(token);
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _submitting = false;
-        _error = '保存令牌失败：$error';
-      });
-      return;
-    }
-    if (mounted) {
-      setState(() => _submitting = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final error = _error;
-    return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '家庭记忆需要身份令牌',
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  '粘贴你的个人访问令牌，只保存在本机浏览器，不随页面下发。',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _controller,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: '个人访问令牌',
-                    border: OutlineInputBorder(),
-                  ),
-                  onSubmitted: (_) => _submit(),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: _submitting ? null : _submit,
-                  child: Text(_submitting ? '进入中…' : '进入'),
-                ),
-                if (error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(error, textAlign: TextAlign.center),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

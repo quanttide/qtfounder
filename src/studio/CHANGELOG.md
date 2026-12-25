@@ -2,6 +2,23 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.5] - 2026-12-26
+
+接入 qtcloud-auth 账号系统（登录代替粘贴令牌）。
+
+### Added
+
+- `lib/repos/auth_repository.dart`：`AuthRepository` 走身份云 OAuth 密码模式（`POST {authBase}/oauth/token`，`grant_type=password`）换 `access_token` 并存本机；`AuthException` 按 `error_description` / `invalid_grant` 给中文文案
+- `lib/screens/login_screen.dart`：全屏账号登录页（手机号或用户名 + 密码），登录成功回调令牌，失败在页内展示错误
+- `lib/config.dart`：新增 `authBaseUrl`（`QTFOUNDER_AUTH_API_URL` 可覆盖，默认 `https://api.quanttide.com/qtcloud-auth`）与 `normalizedAuthBaseUrl`
+- 测试：新增 `test/auth_repository_test.dart`（登录表单与落盘、无效凭据文案、非 JSON 错误兜底、缺 access_token、logout）；widget 改登录 / 已存令牌 / 退出登录用例（20 passed）
+
+### Changed
+
+- `lib/main.dart`：移除 `TokenPage`，未登录展示 `LoginScreen`；登录写入令牌、退出登录清本机令牌回到登录页（参考 qtclass studio 的账号接入与 `AuthApi` 口径）
+- `lib/screens/home_screen.dart`：首屏出口「更换令牌」改「退出登录」，`authorization_required` 错误态按钮改「重新登录」
+- `pubspec.yaml`：版本 0.1.0-alpha.4 → 0.1.0-alpha.5
+
 ## [0.1.0-alpha.4] - 2026-12-26
 
 粘贴令牌与线上站点。

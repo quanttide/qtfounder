@@ -10,7 +10,7 @@ class HomeScreen extends StatefulWidget {
 
   final FamilySource source;
 
-  /// 更换令牌入口：回到粘贴令牌页并清掉本机令牌。
+  /// 退出登录：清掉本机令牌并回到登录页。
   final VoidCallback? onSignOut;
 
   @override
@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               onPressed: widget.onSignOut,
               icon: const Icon(Icons.logout),
-              tooltip: '更换令牌',
+              tooltip: '退出登录',
             ),
           IconButton(
             onPressed: _loading ? null : () => _load(familyId: _family?.id),
@@ -493,7 +493,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton(onPressed: onRetry, child: const Text('重试')),
             if (onSignOut != null) ...[
               const SizedBox(height: 8),
-              OutlinedButton(onPressed: onSignOut, child: const Text('更换令牌')),
+              OutlinedButton(onPressed: onSignOut, child: const Text('重新登录')),
             ],
           ],
         ),

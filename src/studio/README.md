@@ -2,22 +2,22 @@
 
 `qtfounder_studio` 是 qtfounder 的 Flutter 端位（studio）。qtfounder 的定位已收敛为**家庭记忆**：记住家里东西放在哪、快递到没到，家人共用。
 
-线上：<https://studio.founder.quanttide.com/>（Flutter Web，令牌在页面上粘贴、只存本机浏览器）。
+线上：<https://studio.founder.quanttide.com/>（Flutter Web，账号登录走身份云 qtcloud-auth）。
 
 ## 当前状态
 
-已接上 provider（`0.1.0-alpha.4`）：首屏家庭记忆、天气卡片与提醒开关、页面粘贴令牌与线上站点可用。原 `lib/asset`、`lib/data`、`lib/meta` 三块是按 fiction / memory 旧架构建的，已整体清空，见 [CHANGELOG](CHANGELOG.md)。
+已接上 provider（`0.1.0-alpha.5`）：账号登录（qtcloud-auth）、首屏家庭记忆、天气卡片与提醒开关、线上站点可用。原 `lib/asset`、`lib/data`、`lib/meta` 三块是按 fiction / memory 旧架构建的，已整体清空，见 [CHANGELOG](CHANGELOG.md)。
 
 ## 目录
 
 ```text
 src/studio/
-├── lib/main.dart             入口：StudioApp + TokenPage（粘贴个人访问令牌）
-├── lib/config.dart           运行期配置：provider 基址与令牌
+├── lib/main.dart             入口：StudioApp + LoginScreen（未登录先登录）
+├── lib/config.dart           运行期配置：provider 与身份云基址、令牌
 ├── lib/token_store.dart      令牌本机持久化（shared_preferences / localStorage）
 ├── lib/models/               Family / FamilyEvent、天气
-├── lib/repos/                FamilyRepository（http 调 provider）
-├── lib/screens/              HomeScreen：家人 / 提醒 / 收纳 / 动态 / 今天穿什么
+├── lib/repos/                AuthRepository（身份云登录）与 FamilyRepository（http 调 provider）
+├── lib/screens/              LoginScreen、HomeScreen：家人 / 提醒 / 收纳 / 动态 / 今天穿什么
 ├── web/                      入口页与 manifest
 ├── test/                     模型、仓库与 widget 用例
 ├── doc/
@@ -33,10 +33,10 @@ cd apps/qtfounder/src/studio
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d chrome          # 本地：页面粘贴个人访问令牌
+flutter run -d chrome          # 本地：账号密码登录（身份云 qtcloud-auth）
 ```
 
-`--dart-define=QTFOUNDER_API_BASE_URL=...` 覆盖 provider 地址，`--dart-define=QTFOUNDER_API_TOKEN=...` 可作默认令牌（否则在页面上粘贴）。
+`--dart-define=QTFOUNDER_API_BASE_URL=...` 覆盖 provider 地址，`--dart-define=QTFOUNDER_AUTH_API_URL=...` 覆盖身份云地址（默认 `https://api.quanttide.com/qtcloud-auth`），`--dart-define=QTFOUNDER_API_TOKEN=...` 可作本地联调的默认令牌（否则在登录页登录）。
 
 ## 发布
 

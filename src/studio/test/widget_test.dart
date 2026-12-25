@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:qtfounder_studio/config.dart';
 import 'package:qtfounder_studio/main.dart';
 import 'package:qtfounder_studio/models/family.dart';
 import 'package:qtfounder_studio/models/weather.dart';
+import 'package:qtfounder_studio/repos/auth_repository.dart';
 import 'package:qtfounder_studio/repos/family_repository.dart';
 import 'package:qtfounder_studio/token_store.dart';
 
@@ -133,26 +138,61 @@ Family _family() => const Family(
   remindWeather: true,
 );
 
+const _authConfig = AppConfig(
+  baseUrl: 'https://example.com',
+  authBaseUrl: 'https://auth.example.com/qtcloud-auth',
+  token: '',
+);
+
+AuthRepository _auth(MemoryTokenStore store) => AuthRepository(
+  config: _authConfig,
+  store: store,
+  client: MockClient((request) async {
+    expect(
+      request.url.toString(),
+      'https://auth.example.com/qtcloud-auth/oauth/token',
+    );
+    expect(
+      request.headers['Content-Type'],
+      'application/x-www-form-urlencoded',
+    );
+    expect(request.body, contains('grant_type=password'));
+    expect(request.body, contains('username=alice'));
+    expect(request.body, contains('password=s3cret'));
+    return http.Response(
+      jsonEncode({
+        'access_token': 'at_1',
+        'token_type': 'Bearer',
+        'expires_in': 604800,
+      }),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  }),
+);
+
 void main() {
-  testWidgets('无令牌（且本机未存）时展示粘贴令牌页，提交后进入首屏', (tester) async {
+  testWidgets('未登录时展示账号登录页，登录成功后进入首屏', (tester) async {
     await _setViewSize(tester);
     final store = MemoryTokenStore();
     final source = _FakeFamilySource([_family()]);
     await tester.pumpWidget(
       StudioApp(
-        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        config: _authConfig,
         source: source,
         tokenStore: store,
+        auth: _auth(store),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('需要身份令牌'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'qtpat_pasted');
-    await tester.tap(find.widgetWithText(FilledButton, '进入'));
+    await tester.enterText(find.byType(TextField).at(0), 'alice');
+    await tester.enterText(find.byType(TextField).at(1), 's3cret');
+    await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 
-    expect(await store.read(), 'qtpat_pasted');
+    expect(await store.read(), 'at_1');
     expect(find.text('咱们仨'), findsOneWidget);
   });
 
@@ -161,33 +201,35 @@ void main() {
     final store = MemoryTokenStore('qtpat_stored');
     await tester.pumpWidget(
       StudioApp(
-        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        config: _authConfig,
         source: _FakeFamilySource([_family()]),
         tokenStore: store,
+        auth: _auth(store),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('咱们仨'), findsOneWidget);
-    expect(find.textContaining('需要身份令牌'), findsNothing);
+    expect(find.widgetWithText(FilledButton, '登录'), findsNothing);
   });
 
-  testWidgets('更换令牌会清掉本机令牌并回到粘贴页', (tester) async {
+  testWidgets('退出登录会清掉本机令牌并回到登录页', (tester) async {
     await _setViewSize(tester);
     final store = MemoryTokenStore('qtpat_stored');
     await tester.pumpWidget(
       StudioApp(
-        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        config: _authConfig,
         source: _FakeFamilySource([_family()]),
         tokenStore: store,
+        auth: _auth(store),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('更换令牌'));
+    await tester.tap(find.byTooltip('退出登录'));
     await tester.pumpAndSettle();
 
     expect(await store.read(), '');
-    expect(find.textContaining('需要身份令牌'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
   });
 
   testWidgets('首屏展示家人、收纳与动态', (tester) async {
@@ -245,6 +287,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('连不上 provider'), findsOneWidget);
     expect(find.text('未登录或凭据无效（authorization_required）'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, '更换令牌'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '重新登录'), findsOneWidget);
   });
 }
