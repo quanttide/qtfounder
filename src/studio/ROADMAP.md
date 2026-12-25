@@ -2,20 +2,21 @@
 
 家庭记忆的 Flutter 桌面端：驻留、多步、能看全进程。数据与计算一律来自 provider，本端只管展示与操作，不各存一份计算。
 
-## 当前状态（2026-12-25，`studio/v0.1.0-alpha.1`）
+## 当前状态（2026-12-25，`studio/v0.1.0-alpha.2`）
 
-- [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）、`lib/screens/family_list_screen.dart`（家庭列表：加载/空/错误/刷新）；`flutter analyze / test / build web` 全过
+- [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）；`flutter analyze / test / build web` 全过
+- [x] 首屏家庭记忆（`alpha.2`）：`lib/screens/home_screen.dart` 回答家人 / 东西放在哪 / 快递与动态，支持切换家庭、刷新、记一条事件（仓库补 `addEvent`）；`flutter analyze / test / build web` 全过
 - [x] 旧三块已清：`lib/asset`、`lib/data`、`lib/meta` 与它们的路由、测试、专用依赖、`assets/contracts/` 契约一并删除（2026-12-21）
 
 ## 版本计划
 
-当前：`studio/v0.1.0-alpha.1`（0.1.0 预发布系列已开）
+当前：`studio/v0.1.0-alpha.2`（0.1.0 预发布系列已开）
 目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
 | `studio/v0.1.0-alpha.1`（已发） | 接上 provider | 账号/配置注入、Family / Event 模型与 repository、读 `/family/families` 与事件 |
-| `studio/v0.1.0-alpha.2` | 首屏家庭记忆 | 快递/收纳/家人入口、写事件、错误口径展示 |
+| `studio/v0.1.0-alpha.2`（已发） | 首屏家庭记忆 | HomeScreen（家人 / 东西放在哪 / 快递与动态）、写事件、错误口径展示 |
 | `studio/v0.1.0-alpha.3` | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` 开关；不接大模型、不生成文案（依赖 provider 天气接口） |
 | `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
 | `studio/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完验收（`flutter analyze/test/build web` + 端到端） |
@@ -31,7 +32,7 @@
 
 - [x] 定账号与配置：provider 基址默认线上 FC 触发器、`--dart-define=QTFOUNDER_API_BASE_URL` 覆盖；令牌 `--dart-define=QTFOUNDER_API_TOKEN`（个人访问令牌）（`alpha.1` 完成）
 - [x] 数据层：Family / FamilyEvent 模型与 `FamilyRepository`（fetchFamilies / fetchEvents，统一错误体转 ProviderException），字段对齐 provider `/family`（不复用归档代码，不沿用 fiction / memory 契约）（`alpha.1` 完成）
-- [ ] 首屏：一家人看得懂的入口，回答「东西放在哪 / 快递到没到 / 家人共用」，不按工程概念分栏
+- [x] 首屏：一家人看得懂的入口，回答「东西放在哪 / 快递到没到 / 家人共用」，不按工程概念分栏（`alpha.2` 完成）
 - [x] 本地验证：`flutter analyze && flutter test && flutter build web` 全过（`alpha.1`）
 - [ ] 端到端：连线上 provider 读 `/family/families` 并写一条事件（`alpha.2`）
 

@@ -2,6 +2,20 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.2] - 2026-12-25
+
+首屏家庭记忆与写事件。
+
+### Added
+
+- `lib/screens/home_screen.dart`：首屏展示家人 / 东西放在哪 / 快递与动态；支持多家庭切换、刷新、记一条事件，错误态可重试；替换 `family_list_screen.dart`
+- `FamilyRepository.addEvent`：`POST /family/families/{id}/events`（带 `Authorization`，可选 `actor` / `source`），返回 provider 补全时间后的事件
+- 测试：family 仓库补 addEvent 用例；widget 用例改首屏（家人 / 收纳 / 动态）并新增「记一条」写入用例
+
+### Changed
+
+- `pubspec.yaml`：版本 0.1.0-alpha.1 → 0.1.0-alpha.2
+
 ## [0.1.0-alpha.1] - 2026-12-25
 
 连上 provider 的家庭与事件数据层。

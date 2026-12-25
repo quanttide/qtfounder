@@ -21,6 +21,13 @@ abstract class FamilySource {
   Future<List<Family>> fetchFamilies();
 
   Future<List<FamilyEvent>> fetchEvents(String familyId);
+
+  Future<FamilyEvent> addEvent(
+    String familyId,
+    String text, {
+    String? actor,
+    String? source,
+  });
 }
 
 class FamilyRepository implements FamilySource {
@@ -68,6 +75,31 @@ class FamilyRepository implements FamilySource {
       }
     }
     return result;
+  }
+
+  @override
+  Future<FamilyEvent> addEvent(
+    String familyId,
+    String text, {
+    String? actor,
+    String? source,
+  }) async {
+    final body = <String, dynamic>{'text': text.trim()};
+    final trimmedActor = actor?.trim() ?? '';
+    if (trimmedActor.isNotEmpty) {
+      body['actor'] = trimmedActor;
+    }
+    final trimmedSource = source?.trim() ?? '';
+    if (trimmedSource.isNotEmpty) {
+      body['source'] = trimmedSource;
+    }
+    final response = await _client.post(
+      _uri('/family/families/$familyId/events'),
+      headers: {..._headers, 'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+    final payload = _decode(response);
+    return FamilyEvent.fromJson(payload);
   }
 
   Uri _uri(String path) => Uri.parse('${config.normalizedBaseUrl}$path');

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'config.dart';
 import 'repos/family_repository.dart';
-import 'screens/family_list_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(StudioApp(config: AppConfig.fromEnvironment()));
@@ -31,7 +31,7 @@ class StudioApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: config.hasToken
-          ? FamilyListScreen(source: familySource)
+          ? HomeScreen(source: familySource)
           : const _MissingTokenPage(),
     );
   }

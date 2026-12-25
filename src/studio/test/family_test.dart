@@ -108,6 +108,34 @@ void main() {
     expect(events.first.actor, '爸');
   });
 
+  test('FamilyRepository 追加事件', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(
+        request.url.toString(),
+        'https://example.com/family/families/fam_1/events',
+      );
+      expect(request.headers['Authorization'], 'Bearer qtpat_test');
+      expect(jsonDecode(request.body), {'text': '取回快递', 'actor': '我'});
+      return jsonResponse({
+        't': '2026-12-25 10:00',
+        'actor': '我',
+        'text': '取回快递',
+      }, 201);
+    });
+    final repo = FamilyRepository(
+      config: const AppConfig(
+        baseUrl: 'https://example.com',
+        token: 'qtpat_test',
+      ),
+      client: client,
+    );
+    final event = await repo.addEvent('fam_1', ' 取回快递 ', actor: '我');
+    expect(event.time, '2026-12-25 10:00');
+    expect(event.actor, '我');
+    expect(event.text, '取回快递');
+  });
+
   test('FamilyRepository 按 provider 错误体抛 ProviderException', () async {
     final client = MockClient((request) async {
       return jsonResponse({

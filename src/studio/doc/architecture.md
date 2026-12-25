@@ -6,10 +6,10 @@
 lib/main.dart                               入口：StudioApp + 无令牌提示
 lib/config.dart                             运行期配置：provider 基址与令牌（dart-define）
 lib/models/family.dart                      Family / FamilyEvent（对齐 provider 字段）
-lib/repos/family_repository.dart            FamilySource 抽象与 FamilyRepository（http + 统一错误体）
-lib/screens/family_list_screen.dart         家庭列表：加载 / 空 / 错误 / 刷新
-test/family_test.dart                       模型解析与仓库 MockClient 用例
-test/widget_test.dart                       无令牌、家庭列表、错误态
+lib/repos/family_repository.dart            FamilySource 抽象与 FamilyRepository（http + 统一错误体；fetchFamilies / fetchEvents / addEvent）
+lib/screens/home_screen.dart                首屏家庭记忆：家人 / 东西放在哪 / 快递与动态；写事件、切家庭、刷新
+test/family_test.dart                       模型解析与仓库 MockClient 用例（含 addEvent）
+test/widget_test.dart                       无令牌、首屏、写事件、错误态
 ```
 
 数据只从 provider 读取，本端不存也不计算规则；当前用 `FutureBuilder` 管理异步状态，没有独立的 states 模块。

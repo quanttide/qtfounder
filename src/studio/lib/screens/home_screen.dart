@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+
+import '../models/family.dart';
+import '../repos/family_repository.dart';
+
+/// alpha.2：首屏家庭记忆——家人、东西放在哪、快递与动态；可追加一条事件。
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, required this.source});
+
+  final FamilySource source;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _textController = TextEditingController();
+  final _actorController = TextEditingController();
+
+  bool _loading = true;
+  bool _sending = false;
+  Object? _error;
+  List<Family> _families = const [];
+  Family? _family;
+  List<FamilyEvent> _events = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _actorController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({String? familyId}) async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final families = await widget.source.fetchFamilies();
+      Family? family;
+      if (families.isNotEmpty) {
+        family = families.firstWhere(
+          (item) => item.id == familyId,
+          orElse: () => families.first,
+        );
+      }
+      final events = family == null
+          ? const <FamilyEvent>[]
+          : await widget.source.fetchEvents(family.id);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _families = families;
+        _family = family;
+        _events = events;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _submitEvent() async {
+    final family = _family;
+    final text = _textController.text.trim();
+    if (family == null || text.isEmpty || _sending) {
+      return;
+    }
+    final actor = _actorController.text.trim();
+    setState(() => _sending = true);
+    try {
+      final created = await widget.source.addEvent(
+        family.id,
+        text,
+        actor: actor.isEmpty ? null : actor,
+      );
+      if (!mounted) {
+        return;
+      }
+      _textController.clear();
+      _actorController.clear();
+      setState(() {
+        _events = [..._events, created];
+        _sending = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _sending = false);
+      final message = error is ProviderException ? error.message : error.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('写入失败：$message')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('家庭记忆'),
+        actions: [
+          IconButton(
+            onPressed: _loading ? null : () => _load(familyId: _family?.id),
+            icon: const Icon(Icons.refresh),
+            tooltip: '刷新',
+          ),
+        ],
+      ),
+      body: _buildBody(context),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final error = _error;
+    if (error != null) {
+      return _ErrorView(error: error, onRetry: () => _load(familyId: _family?.id));
+    }
+    final family = _family;
+    if (_families.isEmpty || family == null) {
+      return const Center(child: Text('还没有家庭，等 provider 里有家庭档案再来看'));
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (_families.length > 1)
+          _FamilyPicker(
+            families: _families,
+            selected: family,
+            onChanged: (id) => _load(familyId: id),
+          ),
+        Text(family.name, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 12),
+        _SectionCard(
+          title: '家人',
+          child: family.members.isEmpty
+              ? const Text('还没有成员')
+              : Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [for (final member in family.members) Chip(label: Text(member))],
+                ),
+        ),
+        const SizedBox(height: 12),
+        _SectionCard(title: '东西放在哪', child: _PlacesView(family: family)),
+        const SizedBox(height: 12),
+        _SectionCard(title: '快递与动态', child: _EventsView(events: _events)),
+        const SizedBox(height: 12),
+        _SectionCard(
+          title: '记一条',
+          child: Column(
+            children: [
+              TextField(
+                controller: _actorController,
+                decoration: const InputDecoration(
+                  labelText: '谁（可选）',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _textController,
+                minLines: 1,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: '一句话记下来',
+                  hintText: '快递到了 / 钥匙放在鞋柜',
+                  border: OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => _submitEvent(),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  onPressed: _sending ? null : _submitEvent,
+                  child: Text(_sending ? '写入中…' : '记一条'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FamilyPicker extends StatelessWidget {
+  const _FamilyPicker({
+    required this.families,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<Family> families;
+  final Family selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          const Text('切换家庭：'),
+          DropdownButton<String>(
+            value: selected.id,
+            items: [
+              for (final family in families)
+                DropdownMenuItem(value: family.id, child: Text(family.name)),
+            ],
+            onChanged: (id) {
+              if (id != null) {
+                onChanged(id);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlacesView extends StatelessWidget {
+  const _PlacesView({required this.family});
+
+  final Family family;
+
+  @override
+  Widget build(BuildContext context) {
+    final rooms = family.rooms.isEmpty ? '还没有收纳房间' : family.rooms.join('、');
+    final locations = family.locations.isEmpty ? '还没有可取件后放的区域' : family.locations.join('、');
+    final rules = family.areaRules.entries
+        .map((entry) => '${entry.key} → ${entry.value}')
+        .join('；');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('收纳房间：$rooms'),
+        const SizedBox(height: 4),
+        Text('驿站取回后放：$locations'),
+        if (rules.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text('驿站规则：$rules'),
+        ],
+      ],
+    );
+  }
+}
+
+class _EventsView extends StatelessWidget {
+  const _EventsView({required this.events});
+
+  final List<FamilyEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    if (events.isEmpty) {
+      return const Text('还没有动态');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final event in events)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              '${event.time}${event.actor == null || event.actor!.isEmpty ? '' : ' · ${event.actor}'}：${event.text}',
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final providerError = error is ProviderException ? error as ProviderException : null;
+    final message = providerError?.message ?? error.toString();
+    final code = providerError?.code;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('连不上 provider'),
+            const SizedBox(height: 8),
+            Text(code == null ? message : '$message（$code）', textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onRetry, child: const Text('重试')),
+          ],
+        ),
+      ),
+    );
+  }
+}
