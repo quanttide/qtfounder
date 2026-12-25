@@ -16,6 +16,25 @@
 - `remindDeadline` / `remindLocation` 只是 Family 字段，没有对应的出站提醒发送
 - lite 三页仍是静态 `data/family.ts`，尚未接 provider 的 `/family`
 
+## 版本计划
+
+当前：`provider/v0.1.0-alpha.4`（0.1.0 预发布系列已开）
+目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
+
+| 版本 | 范围 | 对应 TODO / 门禁 |
+|------|------|------------------|
+| `provider/v0.1.0-alpha.5` | 家庭记忆收口 | `/family` 鉴权、持久化存储、补测试 |
+| `provider/v0.1.0-alpha.6` | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级（需先拍板天气归属与数据源） |
+| `provider/v0.1.0-alpha.7` | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关与投递通道（需先拍板通道） |
+| `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
+| `provider/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完成验收（线上 `/version`、鉴权、持久化、断网降级） |
+| `provider/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
+
+约定：
+- 每版按 `deploy-provider.yml` 发 `provider/v*` tag，三处逐字对齐：tag、`internal/version/version.go`、`CHANGELOG` 最新小节。
+- 待拍板项未决时对应版本不开；若天气归属改走 `qtcloud-weather`，`alpha.6` / `alpha.7` 范围改为消费外部服务，不建 `internal/weather`。
+- 预发布阶段按 alpha → beta → rc → 正式晋级；正式版由人拍板。
+
 ## 下一步：每日天气与穿衣提醒
 
 待拍板（未定前不动手，见仓根 ROADMAP 的规则）：

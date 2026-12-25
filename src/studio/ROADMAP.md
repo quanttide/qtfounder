@@ -7,6 +7,26 @@
 - [x] 入口 `lib/main.dart` 只留一页现状说明（「家庭记忆的桌面端尚未重设」），`flutter analyze` / `flutter test` 全绿
 - [x] 旧三块已清：`lib/asset`、`lib/data`、`lib/meta` 与它们的路由、测试、专用依赖、`assets/contracts/` 契约一并删除（2026-12-21）
 
+## 版本计划
+
+当前：`studio/v0.0.3`（清空期版本；家庭记忆桌面端的 0.1.0 预发布系列尚未开始）
+目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
+
+| 版本 | 范围 | 对应 TODO / 门禁 |
+|------|------|------------------|
+| `studio/v0.1.0-alpha.1` | 接上 provider | 账号/配置注入、Family / Event 模型与 repository、读 `/family/families`（需先拍板账号形态与 provider 基址注入） |
+| `studio/v0.1.0-alpha.2` | 首屏家庭记忆 | 快递/收纳/家人入口、写事件、错误口径展示 |
+| `studio/v0.1.0-alpha.3` | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` 开关；不接大模型、不生成文案（依赖 provider 天气接口） |
+| `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
+| `studio/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完验收（`flutter analyze/test/build web` + 端到端） |
+| `studio/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
+
+约定：
+- 每版按 `studio/v*` 发 tag，版本号同步 `pubspec.yaml`、`src/studio/CHANGELOG.md` 与仓库 CHANGELOG。
+- 待拍板项（账号/令牌形态、provider 基址注入、天气归属与通道）未决时对应版本不开。
+- `v0.0.3` 到 `v0.1.0` 之间不设中间正式版；清理期结束后直接走 0.1.0 预发布线。
+- 预发布阶段按 alpha → beta → rc → 正式晋级；正式版由人拍板。
+
 ## 阶段一：接上 provider（家庭记忆）
 
 - [ ] 定账号与配置：provider 基址怎么注入（`--dart-define` 还是运行时配置）、桌面端登录 / 令牌怎么拿（身份云 qtcloud-auth），与 lite 同一口径
