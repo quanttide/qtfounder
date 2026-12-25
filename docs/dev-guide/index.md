@@ -70,16 +70,4 @@ cd src/cli && cargo build && cargo test
 cd src/site && npm run build
 ```
 
-## 数据流
 
-```
-fiction + memory（数据源）
-    ├── → src/studio（桌面端直接读文件系统）
-    └── → src/provider（API）→ studio Web 端
-```
-
-## 调试提示
-
-- **studio 无数据**：检查 QTFOUNDER_* 路径是否正确（桌面端）或是否启动 provider（Web 端）
-- **章节顺序乱**：章节按编号数值排序（1_1 在 10_1 前），见 provider repository.go
-- **测试跑不过**：studio 测试用依赖注入（不访问真实文件系统）；provider 测试读真实数据源（路径缺失会 skip）
