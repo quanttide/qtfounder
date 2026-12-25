@@ -6,6 +6,7 @@ import 'package:qtfounder_studio/main.dart';
 import 'package:qtfounder_studio/models/family.dart';
 import 'package:qtfounder_studio/models/weather.dart';
 import 'package:qtfounder_studio/repos/family_repository.dart';
+import 'package:qtfounder_studio/token_store.dart';
 
 class _FakeFamilySource implements FamilySource {
   _FakeFamilySource(this.families, {this.events = const [], this.error});
@@ -99,11 +100,15 @@ WeatherSnapshot _weatherSnapshot() => const WeatherSnapshot(
   fetchedAt: '2026-12-25T08:00:00+08:00',
 );
 
-Future<void> _pumpHome(WidgetTester tester, FamilySource source) async {
+Future<void> _setViewSize(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1000, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> _pumpHome(WidgetTester tester, FamilySource source) async {
+  await _setViewSize(tester);
   await tester.pumpWidget(
     StudioApp(
       config: const AppConfig(
@@ -129,12 +134,59 @@ Family _family() => const Family(
 );
 
 void main() {
-  testWidgets('无令牌时提示如何提供令牌', (tester) async {
+  testWidgets('无令牌（且本机未存）时展示粘贴令牌页，提交后进入首屏', (tester) async {
+    await _setViewSize(tester);
+    final store = MemoryTokenStore();
+    final source = _FakeFamilySource([_family()]);
     await tester.pumpWidget(
-      const StudioApp(
-        config: AppConfig(baseUrl: 'https://example.com', token: ''),
+      StudioApp(
+        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        source: source,
+        tokenStore: store,
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('需要身份令牌'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'qtpat_pasted');
+    await tester.tap(find.widgetWithText(FilledButton, '进入'));
+    await tester.pumpAndSettle();
+
+    expect(await store.read(), 'qtpat_pasted');
+    expect(find.text('咱们仨'), findsOneWidget);
+  });
+
+  testWidgets('本机已存令牌时直接进入首屏', (tester) async {
+    await _setViewSize(tester);
+    final store = MemoryTokenStore('qtpat_stored');
+    await tester.pumpWidget(
+      StudioApp(
+        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        source: _FakeFamilySource([_family()]),
+        tokenStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('咱们仨'), findsOneWidget);
+    expect(find.textContaining('需要身份令牌'), findsNothing);
+  });
+
+  testWidgets('更换令牌会清掉本机令牌并回到粘贴页', (tester) async {
+    await _setViewSize(tester);
+    final store = MemoryTokenStore('qtpat_stored');
+    await tester.pumpWidget(
+      StudioApp(
+        config: const AppConfig(baseUrl: 'https://example.com', token: ''),
+        source: _FakeFamilySource([_family()]),
+        tokenStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('更换令牌'));
+    await tester.pumpAndSettle();
+
+    expect(await store.read(), '');
     expect(find.textContaining('需要身份令牌'), findsOneWidget);
   });
 
@@ -193,5 +245,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('连不上 provider'), findsOneWidget);
     expect(find.text('未登录或凭据无效（authorization_required）'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '更换令牌'), findsOneWidget);
   });
 }

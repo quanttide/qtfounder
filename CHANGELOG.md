@@ -12,6 +12,7 @@
 
 - 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径
 
+- qtfounder-studio 0.1.0-alpha.4：页面粘贴令牌与线上站点——`TokenPage` + `lib/token_store.dart`（shared_preferences，Web 落 localStorage，令牌不随产物下发）、`AppConfig.withToken`、首屏「更换令牌」；新增 `deploy-studio.yml`（`studio/*` tag → Flutter Web `--no-web-resources-cdn` → OSS `qtfounder-studio` 全量 no-cache → CDN `studio.founder.quanttide.com`，私有回源 + LE 证书 + DNS CNAME）；`web/` 标题改「量潮创始人 Studio」；`flutter analyze/test/build web` 全过（15 passed）
 - qtfounder-provider 0.1.0-alpha.8：修复身份回查瞬时上游故障导致 502——新增 `internal/authn` 对 `ErrUpstream` 重试一次（401 不重试）；移除临时诊断端点 `/healthz/deps`；`TestTimerRefresh` 日期改按上海当天
 - qtfounder-studio 0.1.0-alpha.3：天气卡片与提醒开关——`models/weather.dart`、`fetchWeatherToday` / `updateFamily`，HomeScreen「今天穿什么」渲染 provider `weather`/`advice`（含 stale），三个提醒开关 PUT 保存；`flutter analyze/test/build web` 全过
 - qtfounder-studio 0.1.0-alpha.2：首屏家庭记忆——HomeScreen（家人 / 东西放在哪 / 快递与动态）、多家庭切换与刷新、`FamilyRepository.addEvent` 记一条事件；`flutter analyze/test/build web` 全过

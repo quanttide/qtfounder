@@ -1,11 +1,11 @@
 {
-    "name": "qtfounder_studio",
-    "short_name": "qtfounder_studio",
+    "name": "量潮创始人 Studio",
+    "short_name": "创始人 Studio",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "量潮创始人 Studio：家庭记忆。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

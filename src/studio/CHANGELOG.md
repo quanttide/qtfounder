@@ -2,6 +2,24 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.4] - 2026-12-26
+
+粘贴令牌与线上站点。
+
+### Added
+
+- `lib/token_store.dart`：`TokenStore` 抽象 + `PrefsTokenStore`（shared_preferences，Web 落 localStorage）+ `MemoryTokenStore`（测试）
+- `lib/main.dart`：`TokenPage` 粘贴个人访问令牌页（只存本机，不随构建产物下发）；首屏 AppBar「更换令牌」与 `authorization_required` 错误态回到令牌页
+- `.github/workflows/deploy-studio.yml`：`studio/*` tag 触发，Flutter Web 构建（`--no-web-resources-cdn`，canvaskit 走自家 CDN）→ OSS 桶 `qtfounder-studio`（全量 no-cache）→ 刷新 CDN `studio.founder.quanttide.com`
+- `web/index.html` / `web/manifest.json`：标题与描述改为「量潮创始人 Studio」
+
+### Changed
+
+- `lib/config.dart`：新增 `AppConfig.withToken`；令牌不再必须 `--dart-define=QTFOUNDER_API_TOKEN`（仍可作默认）
+- `lib/screens/home_screen.dart`：`HomeScreen` 新增可选 `onSignOut`
+- `pubspec.yaml`：依赖加 `shared_preferences ^2.5.6`；版本 0.1.0-alpha.3 → 0.1.0-alpha.4
+- 测试：widget 补粘贴令牌 / 本机已存令牌 / 更换令牌用例（15 passed）
+
 ## [0.1.0-alpha.3] - 2026-12-25
 
 天气卡片与提醒开关。

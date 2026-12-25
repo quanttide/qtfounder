@@ -1,4 +1,4 @@
-/// 运行期配置：线上 provider 地址与访问令牌都可由 --dart-define 注入。
+/// 运行期配置：线上 provider 地址由 --dart-define 注入，令牌可在运行时由用户粘贴。
 class AppConfig {
   const AppConfig({required this.baseUrl, required this.token});
 
@@ -7,17 +7,21 @@ class AppConfig {
       'https://qtfounder-prod-hwqnwikxtn.cn-hangzhou.fcapp.run';
 
   factory AppConfig.fromEnvironment() => const AppConfig(
-        baseUrl: String.fromEnvironment(
-          'QTFOUNDER_API_BASE_URL',
-          defaultValue: defaultBaseUrl,
-        ),
-        token: String.fromEnvironment('QTFOUNDER_API_TOKEN'),
-      );
+    baseUrl: String.fromEnvironment(
+      'QTFOUNDER_API_BASE_URL',
+      defaultValue: defaultBaseUrl,
+    ),
+    token: String.fromEnvironment('QTFOUNDER_API_TOKEN'),
+  );
 
   final String baseUrl;
   final String token;
 
   bool get hasToken => token.isNotEmpty;
+
+  /// 只替换令牌，基址不变。
+  AppConfig withToken(String token) =>
+      AppConfig(baseUrl: baseUrl, token: token);
 
   /// 去掉结尾斜杠，拼路径时统一由调用方加 `/...`。
   String get normalizedBaseUrl {

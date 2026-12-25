@@ -6,9 +6,12 @@ import '../repos/family_repository.dart';
 
 /// alpha.2：首屏家庭记忆——家人、东西放在哪、快递与动态；可追加一条事件。
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.source});
+  const HomeScreen({super.key, required this.source, this.onSignOut});
 
   final FamilySource source;
+
+  /// 更换令牌入口：回到粘贴令牌页并清掉本机令牌。
+  final VoidCallback? onSignOut;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -168,6 +171,12 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('家庭记忆'),
         actions: [
+          if (widget.onSignOut != null)
+            IconButton(
+              onPressed: widget.onSignOut,
+              icon: const Icon(Icons.logout),
+              tooltip: '更换令牌',
+            ),
           IconButton(
             onPressed: _loading ? null : () => _load(familyId: _family?.id),
             icon: const Icon(Icons.refresh),
@@ -185,9 +194,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final error = _error;
     if (error != null) {
+      final needsToken =
+          error is ProviderException && error.code == 'authorization_required';
       return _ErrorView(
         error: error,
         onRetry: () => _load(familyId: _family?.id),
+        onSignOut: needsToken ? widget.onSignOut : null,
       );
     }
     final family = _family;
@@ -448,10 +460,15 @@ class _EventsView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.onRetry});
+  const _ErrorView({
+    required this.error,
+    required this.onRetry,
+    this.onSignOut,
+  });
 
   final Object error;
   final VoidCallback onRetry;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -474,6 +491,10 @@ class _ErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('重试')),
+            if (onSignOut != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: onSignOut, child: const Text('更换令牌')),
+            ],
           ],
         ),
       ),

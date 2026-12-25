@@ -25,8 +25,8 @@
 | 模块 | 说明 | 版本 | 状态 |
 |------|------|------|------|
 | `src/site/` | 创始人官网（React + Vite） | v0.1.0-beta.2 | ✅ 可用（beta.2 后 3 笔未发） |
-| `src/studio/` | 创始人工作台（Flutter） | v0.0.2 | 🔶 重建中：`lib/asset`、`lib/data`、`lib/meta` 已入，其余按模块重建 |
-| `src/provider/` | 服务端（Go） | 0.1.0（仅 CHANGELOG，无 tag） | ⚠️ 端位保留；旧 fiction/memory 面清理中，让位新需求 |
+| `src/studio/` | 创始人工作台（Flutter） | studio/v0.1.0-alpha.4 | ✅ 家庭记忆已接 provider（首屏 + 天气 + 提醒 + 页面粘贴令牌）；线上 `studio.founder.quanttide.com` |
+| `src/provider/` | 服务端（Go） | provider/v0.1.0-alpha.8 | ✅ 家庭记忆 REST + 天气与穿衣提醒（Open-Meteo + 规则）；线上 FC 触发器 |
 | `src/lite/` | 微信小程序（Taro + React + TS） | — | 🔶 构建产物经微信开发者工具导入，无 tag |
 | `src/cli/` | CLI（Rust） | cli/v0.1.0 | ✅ 14 个命令组、随发 11 条 Skill、356 测试全绿；meta 已迁出 |
 
