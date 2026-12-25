@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.1.0-alpha.9] - 2026-12-26
+
+### Fixed
+
+- 身份回查偶发 502：`authn.UserInfo` 的 `ErrUpstream` 重试从一次（100ms）改为最多 3 次尝试（退避 100ms / 300ms）；凭据类错误仍不重试；新增 `internal/authn` 单测（瞬态重试、401 不重试、退避耗尽、取消即退）
+
+### Changed
+
+- `docs/api-reference/provider.md`：身份回查重试说明与 `/version` 样例同步到 `0.1.0-alpha.9`
+
 ## [0.1.0-alpha.8] - 2026-12-26
 
 ### Fixed

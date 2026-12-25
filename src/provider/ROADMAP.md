@@ -2,13 +2,13 @@
 
 家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
 
-## 现状（2026-12-26，`provider/v0.1.0-alpha.8`）
+## 现状（2026-12-26，`provider/v0.1.0-alpha.9`）
 
 - 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`、`/weather/today`；`/family/*` 与 `/weather/*` 全部经 `RequireAuth` 回查身份云
 - `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
 - `internal/weather`：Open-Meteo 当日天气 + 规则穿衣建议 + 按天缓存；上游失败回旧快照并标 `stale`
 - 定时：FC timer 触发器 `weather-daily`（`@every 1h`，payload `weather-refresh`）触发按天刷新
-- 身份回查：`/me` 与 `/family/*`、`/weather/*` 统一经 `authn.UserInfo` 回查身份云，`ErrUpstream` 时重试一次
+- 身份回查：`/me` 与 `/family/*`、`/weather/*` 统一经 `authn.UserInfo` 回查身份云，`ErrUpstream` 时按退避重试（最多 3 次尝试，100ms / 300ms）
 - 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
 - 没有：推送通道（第一版提醒走端位页面展示）
 
@@ -20,7 +20,7 @@
 
 ## 版本计划
 
-当前：`provider/v0.1.0-alpha.8`（0.1.0 预发布系列已开）
+当前：`provider/v0.1.0-alpha.9`（0.1.0 预发布系列已开）
 目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
@@ -29,6 +29,7 @@
 | `provider/v0.1.0-alpha.6`（已发） | 天气数据与接口 | `internal/weather` 规则、`GET /weather/today`、配置与 stale 降级 |
 | `provider/v0.1.0-alpha.7`（已发） | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关落地（`remindWeather`；推送通道后置） |
 | `provider/v0.1.0-alpha.8`（已发） | 身份回查韧性 | `authn.UserInfo` 对 `ErrUpstream` 重试一次；移除临时探测端点 |
+| `provider/v0.1.0-alpha.9`（已发） | 身份回查韧性加固 | `ErrUpstream` 最多 3 次尝试（退避 100ms / 300ms），401 仍不重试；补 `internal/authn` 单测 |
 | `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
 | `provider/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完成验收（线上 `/version`、鉴权、持久化、断网降级） |
 | `provider/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
