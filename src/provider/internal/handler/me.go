@@ -3,6 +3,7 @@ package handler
 import (
 	"net/http"
 
+	"github.com/quanttide-founder/qtfounder-provider/internal/authn"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
@@ -18,7 +19,7 @@ type MeHandler struct {
 func NewMeHandler(auth *identity.Client) *MeHandler { return &MeHandler{Auth: auth} }
 
 func (h *MeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	user, err := h.Auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
+	user, err := authn.UserInfo(r.Context(), h.Auth, r.Header.Get("Authorization"))
 	if err != nil {
 		identity.WriteHTTPError(w, err)
 		return

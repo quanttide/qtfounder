@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.1.0-alpha.8] - 2026-12-26
+
+### Fixed
+
+- 身份回查瞬时上游故障导致 502：新增 `internal/authn`，`ErrUpstream` 时重试一次（100ms）；401/令牌类错误不重试；`/me`、`/family/*`、`/weather/*` 共用
+- `TestTimerRefresh` 的 mock 日期改为按上海当天日期生成，跨零点不再失败
+
+### Changed
+
+- 移除排查用的临时诊断端点 `/healthz/deps`（诊断确认 FC 可访问身份云与 Open-Meteo）
+- 文档：`/version` 样例同步到 `0.1.0-alpha.8`；补身份回查重试说明
+
 ## [0.1.0-alpha.7] - 2026-12-25
 
 ### Added

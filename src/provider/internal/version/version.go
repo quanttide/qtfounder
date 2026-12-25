@@ -6,4 +6,4 @@
 package version
 
 // Version 只在发版时改，写 tag 号去掉 `provider/v` 前缀的部分。
-var Version = "0.1.0-alpha.7"
+var Version = "0.1.0-alpha.8"

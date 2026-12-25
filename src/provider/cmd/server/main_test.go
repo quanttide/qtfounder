@@ -320,6 +320,26 @@ func TestTimerRefresh(t *testing.T) {
 	}
 }
 
+// 上游一次 500 后立刻 401：ErrUpstream 重试一次，凭据类错误不重试。
+func TestAuthUpstreamRetry(t *testing.T) {
+	var calls int32
+	srv := newTestServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		if atomic.AddInt32(&calls, 1) == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
+	})
+	resp, body := get(t, srv.URL+"/me", "Bearer qtpat_demo")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("重试后 status = %d, want 401 (body=%.200s)", resp.StatusCode, body)
+	}
+	if got := atomic.LoadInt32(&calls); got != 2 {
+		t.Fatalf("身份云调用次数 = %d, want 2", got)
+	}
+}
+
 // 已删的创作数据接口必须真的不在（过时接口全部下线）。
 func TestRemovedRoutes(t *testing.T) {
 	srv := newTestServer(t, nil)

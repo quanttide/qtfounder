@@ -3,6 +3,7 @@ package middleware
 import (
 	"net/http"
 
+	"github.com/quanttide-founder/qtfounder-provider/internal/authn"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
@@ -11,7 +12,7 @@ import (
 func RequireAuth(auth *identity.Client) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if _, err := auth.UserInfo(r.Context(), r.Header.Get("Authorization")); err != nil {
+			if _, err := authn.UserInfo(r.Context(), auth, r.Header.Get("Authorization")); err != nil {
 				identity.WriteHTTPError(w, err)
 				return
 			}

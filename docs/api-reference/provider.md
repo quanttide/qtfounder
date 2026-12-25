@@ -15,7 +15,7 @@ QTFOUNDER_API_BASE_URL=https://api.quanttide.com \
 
 ## 鉴权
 
-身份判定不本地化：本服务不签令牌、不存密钥、不缓存，只把请求头 `Authorization` 原样交给身份云 `qtcloud-auth` 回查。`/me` 与 `/family/*` 都要身份，`/family/` 子树统一由 `RequireAuth` 中间件挡在进入处理器前：
+身份判定不本地化：本服务不签令牌、不存密钥、不缓存，只把请求头 `Authorization` 原样交给身份云 `qtcloud-auth` 回查。`/me` 与 `/family/*` 都要身份，`/family/` 子树统一由 `RequireAuth` 中间件挡在进入处理器前。身份回查遇到上游瞬时故障（`ErrUpstream`）会重试一次（100ms），凭据类错误不重试：
 
 ```bash
 curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 
 **响应**：
 ```json
-{"version": "0.1.0-alpha.7"}
+{"version": "0.1.0-alpha.8"}
 ```
 
 ### GET /me
