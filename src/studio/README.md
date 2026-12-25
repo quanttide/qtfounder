@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已接上 provider（`0.1.0-alpha.5`）：账号登录（qtcloud-auth）、首屏家庭记忆、天气卡片与提醒开关、线上站点可用。原 `lib/asset`、`lib/data`、`lib/meta` 三块是按 fiction / memory 旧架构建的，已整体清空，见 [CHANGELOG](CHANGELOG.md)。
+已接上 provider（`0.1.0-alpha.8`）：账号登录（qtcloud-auth）、侧边栏导航（家庭记忆 / 今天穿什么）、首屏家庭记忆、天气卡片与提醒开关、新建家庭与线上站点可用。原 `lib/asset`、`lib/data`、`lib/meta` 三块是按 fiction / memory 旧架构建的，已整体清空，见 [CHANGELOG](CHANGELOG.md)。
 
 ## 目录
 
@@ -17,7 +17,8 @@ src/studio/
 ├── lib/token_store.dart      令牌本机持久化（shared_preferences / localStorage）
 ├── lib/models/               Family / FamilyEvent、天气
 ├── lib/repos/                AuthRepository（身份云登录）与 FamilyRepository（http 调 provider）
-├── lib/screens/              LoginScreen、HomeScreen：家人 / 提醒 / 收纳 / 动态 / 今天穿什么
+├── lib/screens/              LoginScreen、WorkspaceShell（侧边栏：家庭记忆 / 今天穿什么）、WeatherScreen、HomeScreen
+├── lib/widgets/              SectionCard、WeatherCard（首屏与子页共用）
 ├── web/                      入口页与 manifest
 ├── test/                     模型、仓库与 widget 用例
 ├── doc/

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'config.dart';
 import 'repos/auth_repository.dart';
 import 'repos/family_repository.dart';
-import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/workspace_shell.dart';
 import 'token_store.dart';
 
 void main() {
@@ -120,6 +120,6 @@ class _StudioAppState extends State<StudioApp> {
     if (!config.hasToken) {
       return LoginScreen(auth: _auth, onLoggedIn: _onLoggedIn);
     }
-    return HomeScreen(source: familySource, onSignOut: _signOut);
+    return WorkspaceShell(source: familySource, onSignOut: _signOut);
   }
 }

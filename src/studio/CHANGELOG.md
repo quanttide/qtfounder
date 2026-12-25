@@ -2,6 +2,23 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.8] - 2026-12-26
+
+侧边栏导航与「今天穿什么」子页。
+
+### Added
+
+- `lib/screens/workspace_shell.dart`：工作台外壳（照 qtclass studio 的 WorkspaceShell 惯例）——固定侧边栏（宽 220 / 窄屏 76 图标栏）+ 内容区 `IndexedStack`；分组「家庭」两项：家庭记忆 / 今天穿什么；底部账号「退出登录」
+- `lib/screens/weather_screen.dart`：今天穿什么子页（调 `fetchWeatherToday`，可刷新）
+- `lib/widgets/weather_card.dart` / `lib/widgets/section_card.dart`：首屏与天气页共用卡片（从 home_screen 抽出）
+- 测试：侧边栏导航（切到天气页 / 返回）；widget 用例 23 passed
+
+### Changed
+
+- `lib/main.dart`：已登录进 `WorkspaceShell`（不再直接 HomeScreen）
+- `lib/screens/home_screen.dart`：AppBar 去掉退出图标（退出登录移到侧边栏底部），`authorization_required` 错误态仍可「重新登录」；天气卡片改用共享 `WeatherCard` / `SectionCard`
+- `pubspec.yaml`：版本 0.1.0-alpha.7 → 0.1.0-alpha.8
+
 ## [0.1.0-alpha.7] - 2026-12-26
 
 没有家庭时可新建家庭。

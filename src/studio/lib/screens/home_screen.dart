@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/family.dart';
 import '../models/weather.dart';
 import '../repos/family_repository.dart';
+import '../widgets/section_card.dart';
+import '../widgets/weather_card.dart';
 
 /// alpha.2：首屏家庭记忆——家人、东西放在哪、快递与动态；可追加一条事件。
 class HomeScreen extends StatefulWidget {
@@ -196,12 +198,6 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('家庭记忆'),
         actions: [
-          if (widget.onSignOut != null)
-            IconButton(
-              onPressed: widget.onSignOut,
-              icon: const Icon(Icons.logout),
-              tooltip: '退出登录',
-            ),
           IconButton(
             onPressed: _loading ? null : () => _load(familyId: _family?.id),
             icon: const Icon(Icons.refresh),
@@ -256,9 +252,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         Text(family.name, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
-        _WeatherCard(weather: _weather, error: _weatherError),
+        WeatherCard(weather: _weather, error: _weatherError),
         const SizedBox(height: 12),
-        _SectionCard(
+        SectionCard(
           title: '家人',
           child: family.members.isEmpty
               ? const Text('还没有成员')
@@ -272,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
         ),
         const SizedBox(height: 12),
-        _SectionCard(
+        SectionCard(
           title: '提醒',
           child: Column(
             children: [
@@ -298,17 +294,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        _SectionCard(
+        SectionCard(
           title: '东西放在哪',
           child: _PlacesView(family: family),
         ),
         const SizedBox(height: 12),
-        _SectionCard(
+        SectionCard(
           title: '快递与动态',
           child: _EventsView(events: _events),
         ),
         const SizedBox(height: 12),
-        _SectionCard(
+        SectionCard(
           title: '记一条',
           child: Column(
             children: [
@@ -427,67 +423,6 @@ class _FamilyPicker extends StatelessWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _WeatherCard extends StatelessWidget {
-  const _WeatherCard({required this.weather, required this.error});
-
-  final WeatherSnapshot? weather;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final snapshot = weather;
-    if (snapshot == null) {
-      return _SectionCard(
-        title: '今天穿什么',
-        child: Text(error == null ? '正在获取天气…' : '天气暂不可用：$error'),
-      );
-    }
-    final daily = snapshot.weather;
-    final advice = snapshot.advice;
-    return _SectionCard(
-      title: '今天穿什么${snapshot.stale ? '（旧数据）' : ''}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${snapshot.date} · ${snapshot.location} · ${daily.description} ${daily.tempMin.toStringAsFixed(0)}~${daily.tempMax.toStringAsFixed(0)}°C',
-          ),
-          const SizedBox(height: 4),
-          Text('等级：${advice.level}；${advice.items.join('、')}'),
-          const SizedBox(height: 4),
-          Text(advice.text),
-          const SizedBox(height: 4),
-          Text('依据：${advice.reason}'),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            child,
-          ],
-        ),
       ),
     );
   }

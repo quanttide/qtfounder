@@ -11,6 +11,8 @@ import 'package:qtfounder_studio/models/family.dart';
 import 'package:qtfounder_studio/models/weather.dart';
 import 'package:qtfounder_studio/repos/auth_repository.dart';
 import 'package:qtfounder_studio/repos/family_repository.dart';
+import 'package:qtfounder_studio/screens/home_screen.dart';
+import 'package:qtfounder_studio/screens/weather_screen.dart';
 import 'package:qtfounder_studio/token_store.dart';
 
 class _FakeFamilySource implements FamilySource {
@@ -245,11 +247,43 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('退出登录'));
+    await tester.tap(find.text('退出登录'));
     await tester.pumpAndSettle();
 
     expect(await store.read(), '');
     expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
+  });
+
+  testWidgets('侧边栏导航：家庭记忆 / 今天穿什么', (tester) async {
+    await _setViewSize(tester);
+    final store = MemoryTokenStore('qtpat_stored');
+    await tester.pumpWidget(
+      StudioApp(
+        config: _authConfig,
+        source: _FakeFamilySource([_family()]),
+        tokenStore: store,
+        auth: _auth(store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('家庭'), findsOneWidget);
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
+
+    await tester.tap(find.widgetWithText(InkWell, '今天穿什么'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 1);
+    expect(
+      find.descendant(
+        of: find.byType(WeatherScreen),
+        matching: find.text('等级：寒冷；厚外套、带伞'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(InkWell, '家庭记忆'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
   });
 
   testWidgets('没有家庭时可新建家庭并进入首屏', (tester) async {
@@ -289,9 +323,27 @@ void main() {
     expect(find.text('妈'), findsOneWidget);
     expect(find.text('收纳房间：书房'), findsOneWidget);
     expect(find.textContaining('昨天 16:18 · 妈：红糖到了'), findsOneWidget);
-    expect(find.textContaining('今天穿什么'), findsOneWidget);
-    expect(find.text('等级：寒冷；厚外套、带伞'), findsOneWidget);
-    expect(find.text('依据：降水概率 100%'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.textContaining('今天穿什么'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.text('等级：寒冷；厚外套、带伞'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.text('依据：降水概率 100%'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('记一条事件会调用 addEvent 并显示', (tester) async {
