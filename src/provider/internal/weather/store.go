@@ -2,33 +2,48 @@ package weather
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
-	"os"
-	"path/filepath"
 	"sync"
+
+	corestorage "github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/storage"
 )
 
-// Store 保存 latest 天气快照；path 非空时落一份 JSON 快照（临时文件 + rename）。
-type Store struct {
-	mu   sync.RWMutex
-	path string
-	snap *Snapshot
+// SnapshotKey 是天气快照在持久层里的对象键：整份快照一个对象，
+// 照 qtcloud-course 每表单对象的惯例（对象根下平铺）。
+const SnapshotKey = "weather.json"
+
+// SnapshotBackend 是快照对象的读写后端；quanttide-core 的 storage.Storage 满足
+// （对象面 GetObject/PutObject，桶里就是 SnapshotKey 一个对象）。
+type SnapshotBackend interface {
+	GetObject(key string) ([]byte, error)
+	PutObject(key string, data []byte) error
 }
 
-// NewStore 建存储。path 为空时纯内存；非空时启动读回快照，
-// 读不到或格式坏了就当作没有缓存，不因一份坏文件起不来服务。
-func NewStore(path string) *Store {
-	s := &Store{path: path}
-	if path == "" {
+// Store 保存 latest 天气快照；backend 非 nil 时把整份快照落到 SnapshotKey。
+type Store struct {
+	mu      sync.RWMutex
+	backend SnapshotBackend
+	snap    *Snapshot
+}
+
+// NewStore 建存储。backend 为 nil 时纯内存；非 nil 时启动读回 SnapshotKey 快照，
+// 读不到或格式坏了就当作没有缓存，不因一份坏对象起不来服务。
+func NewStore(backend SnapshotBackend) *Store {
+	s := &Store{backend: backend}
+	if backend == nil {
 		return s
 	}
-	b, err := os.ReadFile(path)
+	b, err := backend.GetObject(SnapshotKey)
 	if err != nil {
+		if !errors.Is(err, corestorage.ErrNotFound) {
+			log.Printf("weather store: 读取 %s 失败，忽略旧快照: %v", SnapshotKey, err)
+		}
 		return s
 	}
 	var snap Snapshot
 	if err := json.Unmarshal(b, &snap); err != nil {
-		log.Printf("weather store: 读取 %s 失败，忽略旧快照: %v", path, err)
+		log.Printf("weather store: 解析 %s 失败，忽略旧快照: %v", SnapshotKey, err)
 		return s
 	}
 	if snap.Advice.Items == nil {
@@ -48,7 +63,7 @@ func (s *Store) Get() (*Snapshot, bool) {
 	return cloneSnapshot(s.snap), true
 }
 
-// Set 保存最新快照；写文件失败只记日志，不影响内存里的结果返回。
+// Set 保存最新快照；写持久层失败只记日志，不影响内存里的结果返回。
 func (s *Store) Set(snap *Snapshot) {
 	if snap == nil {
 		return
@@ -60,7 +75,7 @@ func (s *Store) Set(snap *Snapshot) {
 }
 
 func (s *Store) saveLocked() {
-	if s.path == "" {
+	if s.backend == nil {
 		return
 	}
 	b, err := json.MarshalIndent(s.snap, "", "  ")
@@ -68,18 +83,7 @@ func (s *Store) saveLocked() {
 		log.Printf("weather store: 编码失败: %v", err)
 		return
 	}
-	if dir := filepath.Dir(s.path); dir != "." && dir != "" {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			log.Printf("weather store: 建目录 %s 失败: %v", dir, err)
-			return
-		}
-	}
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		log.Printf("weather store: 写 %s 失败: %v", tmp, err)
-		return
-	}
-	if err := os.Rename(tmp, s.path); err != nil {
-		log.Printf("weather store: 改名到 %s 失败: %v", s.path, err)
+	if err := s.backend.PutObject(SnapshotKey, b); err != nil {
+		log.Printf("weather store: 写 %s 失败: %v", SnapshotKey, err)
 	}
 }

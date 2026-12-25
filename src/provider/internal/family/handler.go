@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	apihandler "github.com/quanttide-founder/qtfounder-provider/internal/handler"
+	"github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/httpx"
 )
 
 // Handler 提供 /family 下的家庭与事件 REST 接口。
@@ -41,7 +41,7 @@ func (h *Handler) Routes() http.Handler {
 
 func (h *Handler) listFamilies(w http.ResponseWriter, _ *http.Request) {
 	families := h.store.ListFamilies()
-	apihandler.WriteJSON(w, http.StatusOK, map[string]any{
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{
 		"families": families,
 		"count":    len(families),
 	})
@@ -59,7 +59,7 @@ func (h *Handler) createFamily(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Location", "/family/families/"+f.ID)
-	apihandler.WriteJSON(w, http.StatusCreated, f)
+	httpx.WriteJSON(w, http.StatusCreated, f)
 }
 
 func (h *Handler) getFamily(w http.ResponseWriter, r *http.Request) {
@@ -68,7 +68,7 @@ func (h *Handler) getFamily(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "家庭不存在")
 		return
 	}
-	apihandler.WriteJSON(w, http.StatusOK, f)
+	httpx.WriteJSON(w, http.StatusOK, f)
 }
 
 func (h *Handler) updateFamily(w http.ResponseWriter, r *http.Request) {
@@ -82,7 +82,7 @@ func (h *Handler) updateFamily(w http.ResponseWriter, r *http.Request) {
 		h.writeStoreError(w, err)
 		return
 	}
-	apihandler.WriteJSON(w, http.StatusOK, f)
+	httpx.WriteJSON(w, http.StatusOK, f)
 }
 
 func (h *Handler) deleteFamily(w http.ResponseWriter, r *http.Request) {
@@ -100,7 +100,7 @@ func (h *Handler) listEvents(w http.ResponseWriter, r *http.Request) {
 		h.writeStoreError(w, err)
 		return
 	}
-	apihandler.WriteJSON(w, http.StatusOK, map[string]any{
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{
 		"familyId": id,
 		"events":   events,
 		"count":    len(events),
@@ -118,7 +118,7 @@ func (h *Handler) createEvent(w http.ResponseWriter, r *http.Request) {
 		h.writeStoreError(w, err)
 		return
 	}
-	apihandler.WriteJSON(w, http.StatusCreated, created)
+	httpx.WriteJSON(w, http.StatusCreated, created)
 }
 
 // writeStoreError 把存储层的三类语义换算成 HTTP：非法 400、不存在 404、冲突 409。
@@ -138,7 +138,7 @@ func (h *Handler) writeStoreError(w http.ResponseWriter, err error) {
 // writeError 与身份云一致：{"error":{"code":"...","message":"..."}}，
 // 成功响应走 internal/handler 的 WriteJSON（Content-Type 口径统一）。
 func writeError(w http.ResponseWriter, status int, code, message string) {
-	apihandler.WriteJSON(w, status, map[string]any{
+	httpx.WriteJSON(w, status, map[string]any{
 		"error": map[string]string{"code": code, "message": message},
 	})
 }

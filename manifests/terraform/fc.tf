@@ -1,3 +1,16 @@
+# 持久化：QTFOUNDER_STORE=oss 时家庭与天气快照落对象存储（families.json / weather.json）；
+#   数据桶（QTFOUNDER_OSS_BUCKET）私有，FC 容器可读写、容器回收数据仍在。
+#   凭据：provider 通过环境变量读静态 AK/SK（QTFOUNDER_OSS_*，照 qtcloud-course 惯例）；
+#   此 AK/SK 会明文落入 tfstate，生产环境建议后续改用 FC 密钥管理/配置中心注入。
+resource "alicloud_oss_bucket" "data" {
+  bucket = var.oss_data_bucket
+
+  tags = {
+    App         = "qtfounder-data"
+    Environment = var.environment
+  }
+}
+
 # 函数计算（FC 3.0）：custom.debian12 runtime + ZIP 代码包。
 # 参考 qtcloud-asset-provider 模式（无 Docker/镜像仓库依赖）：
 #   - Go 静态编译为 bootstrap 打 ZIP 上传 OSS（不再带数据快照：创作数据接口已下线）
@@ -39,11 +52,16 @@ resource "alicloud_fcv3_function" "this" {
   # 访问控制：本服务不签令牌、不存密钥，只把 Authorization 头回查身份云
   # （<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo）。上游是唯一身份来源。
   environment_variables = {
-    QTFOUNDER_ADDR             = ":9000"
-    QTFOUNDER_API_BASE_URL     = var.api_base_url
-    QTFOUNDER_WEATHER_LOCATION = "上海"
-    QTFOUNDER_WEATHER_LAT      = "31.2304"
-    QTFOUNDER_WEATHER_LON      = "121.4737"
+    QTFOUNDER_ADDR                  = ":9000"
+    QTFOUNDER_API_BASE_URL          = var.api_base_url
+    QTFOUNDER_STORE                 = "oss"
+    QTFOUNDER_OSS_BUCKET            = alicloud_oss_bucket.data.bucket
+    QTFOUNDER_OSS_ENDPOINT          = var.oss_endpoint
+    QTFOUNDER_OSS_ACCESS_KEY_ID     = var.oss_access_key_id
+    QTFOUNDER_OSS_ACCESS_KEY_SECRET = var.oss_access_key_secret
+    QTFOUNDER_WEATHER_LOCATION      = "上海"
+    QTFOUNDER_WEATHER_LAT           = "31.2304"
+    QTFOUNDER_WEATHER_LON           = "121.4737"
   }
 
   tags = {

@@ -42,7 +42,7 @@ func startMockUpstream(t *testing.T, respond func(w http.ResponseWriter, r *http
 func newTestServer(t *testing.T, respond func(w http.ResponseWriter, r *http.Request)) *httptest.Server {
 	t.Helper()
 	up := startMockUpstream(t, respond)
-	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{Addr: ":0", APIBaseURL: up.URL})))
+	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{Addr: ":0", APIBaseURL: up.URL}, nil)))
 	t.Cleanup(srv.Close)
 	return srv
 }
@@ -207,7 +207,7 @@ func TestMeFailureMapping(t *testing.T) {
 func TestMeUpstreamDown(t *testing.T) {
 	up := httptest.NewServer(http.NotFoundHandler())
 	up.Close()
-	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{APIBaseURL: up.URL})))
+	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{APIBaseURL: up.URL}, nil)))
 	t.Cleanup(srv.Close)
 
 	resp, body := get(t, srv.URL+"/me", "Bearer qtpat_demo")
@@ -278,7 +278,7 @@ func TestTimerRefresh(t *testing.T) {
 	srv := httptest.NewServer(middleware.Preflight(buildRouter(&config.Config{
 		APIBaseURL:        up.URL,
 		WeatherAPIBaseURL: weatherSrv.URL,
-	})))
+	}, nil)))
 	defer srv.Close()
 
 	postTimer := func() int {
@@ -365,5 +365,54 @@ func TestPreflight(t *testing.T) {
 	defer resp.Body.Close() //nolint:errcheck
 	if resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("status = %d, want 204", resp.StatusCode)
+	}
+}
+
+// 持久层装配：QTFOUNDER_STORE=oss 缺桶名/凭据当场报错，不静默降级成内存。
+func TestNewStorageRejectsOssWithoutCredentials(t *testing.T) {
+	if _, err := newStorage(&config.Config{StoreDriver: "oss"}); err == nil {
+		t.Fatal("oss 缺桶名与凭据应报错")
+	}
+}
+
+// 持久层装配：file 驱动（与生产 OSS 同一套 storage 接口）下家庭跨路由重启仍在。
+func TestFileStoreSurvivesRestart(t *testing.T) {
+	dir := t.TempDir()
+	up := startMockUpstream(t, nil)
+	cfg := &config.Config{APIBaseURL: up.URL, StoreDriver: "file", StorePath: dir}
+
+	newServer := func() *httptest.Server {
+		t.Helper()
+		router, err := newRouter(cfg)
+		if err != nil {
+			t.Fatalf("newRouter: %v", err)
+		}
+		return httptest.NewServer(middleware.Preflight(router))
+	}
+
+	first := newServer()
+	req, err := http.NewRequest(http.MethodPost, first.URL+"/family/families", strings.NewReader(`{"name":"晨光家"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer qtpat_demo")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("创建家庭 status = %d, want 201", resp.StatusCode)
+	}
+	first.Close()
+
+	second := newServer()
+	defer second.Close()
+	resp, body := get(t, second.URL+"/family/families", "Bearer qtpat_demo")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("重启后列表 status = %d, want 200 (body=%.200s)", resp.StatusCode, body)
+	}
+	if !strings.Contains(body, `"name":"晨光家"`) {
+		t.Fatalf("重启后应读回家庭: %.200s", body)
 	}
 }

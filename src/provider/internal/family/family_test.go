@@ -8,15 +8,16 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"sync"
 	"testing"
+
+	corestorage "github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/storage"
 )
 
 /* ================= 存储层 ================= */
 
 func TestStoreFamilyCRUD(t *testing.T) {
-	s := NewStore("")
+	s := NewStore(nil)
 
 	f, err := s.CreateFamily(&Family{Name: "咱们仨", Members: []string{"我", "爸", "妈"}})
 	if err != nil {
@@ -78,7 +79,7 @@ func TestStoreFamilyCRUD(t *testing.T) {
 }
 
 func TestStoreCreateValidation(t *testing.T) {
-	s := NewStore("")
+	s := NewStore(nil)
 	if _, err := s.CreateFamily(&Family{Name: ""}); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("空 name err = %v, want ErrInvalid", err)
 	}
@@ -102,7 +103,7 @@ func TestStoreCreateValidation(t *testing.T) {
 }
 
 func TestStoreEvents(t *testing.T) {
-	s := NewStore("")
+	s := NewStore(nil)
 	if _, err := s.CreateFamily(&Family{Name: "咱们仨"}); err != nil {
 		t.Fatal(err)
 	}
@@ -142,10 +143,40 @@ func TestStoreEvents(t *testing.T) {
 	}
 }
 
-func TestStorePersistence(t *testing.T) {
-	path := t.TempDir() + "/family.json"
+// fileBackend 用 quanttide-core 的 file 驱动当快照后端（与生产 oss 同一接口），
+// 验证快照真的进出持久层、重开能读回。
+func fileBackend(t *testing.T, dir string) corestorage.Storage {
+	t.Helper()
+	st, err := corestorage.New(corestorage.Config{Driver: "file", Path: dir})
+	if err != nil {
+		t.Fatalf("storage file: %v", err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	return st
+}
 
-	s := NewStore(path)
+// memBackend 是内存版快照后端：验证快照落在哪个对象键上。
+type memBackend struct {
+	objects map[string][]byte
+}
+
+func (m *memBackend) GetObject(key string) ([]byte, error) {
+	raw, ok := m.objects[key]
+	if !ok {
+		return nil, corestorage.ErrNotFound
+	}
+	return append([]byte(nil), raw...), nil
+}
+
+func (m *memBackend) PutObject(key string, data []byte) error {
+	m.objects[key] = append([]byte(nil), data...)
+	return nil
+}
+
+func TestStorePersistence(t *testing.T) {
+	dir := t.TempDir()
+
+	s := NewStore(fileBackend(t, dir))
 	if _, err := s.CreateFamily(&Family{Name: "咱们仨"}); err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +184,7 @@ func TestStorePersistence(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	reloaded := NewStore(path)
+	reloaded := NewStore(fileBackend(t, dir))
 	f, ok := reloaded.GetFamily("fam_1")
 	if !ok || f.Name != "咱们仨" {
 		t.Fatalf("重启后家庭 = %+v, ok=%v", f, ok)
@@ -172,17 +203,41 @@ func TestStorePersistence(t *testing.T) {
 	}
 }
 
-func TestNewStoreBrokenFileFallsBackToEmpty(t *testing.T) {
-	path := t.TempDir() + "/family.json"
-	if err := os.WriteFile(path, []byte("{not json"), 0o644); err != nil {
+func TestSnapshotLivesAtFamiliesJSON(t *testing.T) {
+	backend := &memBackend{objects: map[string][]byte{}}
+	s := NewStore(backend)
+	if _, err := s.CreateFamily(&Family{Name: "咱们仨"}); err != nil {
 		t.Fatal(err)
 	}
-	s := NewStore(path)
+	raw, ok := backend.objects[SnapshotKey]
+	if !ok || SnapshotKey != "families.json" {
+		t.Fatalf("快照对象键 = %q, 存在=%v", SnapshotKey, ok)
+	}
+	var db database
+	if err := json.Unmarshal(raw, &db); err != nil {
+		t.Fatalf("快照不是合法 JSON: %v", err)
+	}
+	if _, ok := db.Families["fam_1"]; !ok {
+		t.Fatal("快照里缺 fam_1")
+	}
+
+	reloaded := NewStore(backend)
+	if f, ok := reloaded.GetFamily("fam_1"); !ok || f.Name != "咱们仨" {
+		t.Fatalf("从快照读回 = %+v, ok=%v", f, ok)
+	}
+}
+
+func TestNewStoreBrokenSnapshotFallsBackToEmpty(t *testing.T) {
+	backend := fileBackend(t, t.TempDir())
+	if err := backend.PutObject(SnapshotKey, []byte("{not json")); err != nil {
+		t.Fatal(err)
+	}
+	s := NewStore(backend)
 	if _, ok := s.GetFamily("fam_1"); ok {
-		t.Fatal("坏文件不该读出家庭")
+		t.Fatal("坏快照不该读出家庭")
 	}
 	if f, err := s.CreateFamily(&Family{Name: "咱们仨"}); err != nil || f.ID != "fam_1" {
-		t.Fatalf("坏文件后的创建 = %+v, err=%v", f, err)
+		t.Fatalf("坏快照后的创建 = %+v, err=%v", f, err)
 	}
 }
 
@@ -190,7 +245,7 @@ func TestNewStoreBrokenFileFallsBackToEmpty(t *testing.T) {
 
 func newTestServer(t *testing.T) *httptest.Server {
 	t.Helper()
-	srv := httptest.NewServer(NewHandler(NewStore("")).Routes())
+	srv := httptest.NewServer(NewHandler(NewStore(nil)).Routes())
 	t.Cleanup(srv.Close)
 	return srv
 }

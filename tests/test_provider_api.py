@@ -1,7 +1,7 @@
 """provider：探活、发版验收、家庭记忆 REST 的端到端行为。
 
 服务跑在随机端口上，缺省纯内存；需要落盘的用例用 `launch_provider` 传
-`QTFOUNDER_FAMILY_STORE`。家庭接口要求身份，夹具起本地身份云 mock，
+`QTFOUNDER_STORE=file` 与 `QTFOUNDER_STORE_PATH`（与线上 OSS 同一套 storage 接口）。家庭接口要求身份，夹具起本地身份云 mock，
 带 `Authorization` 头即可通过；`/me` 同样回查身份云，不在离线端到端范围内。
 """
 
@@ -158,14 +158,18 @@ def test_删掉家庭后再取是404(provider):
 
 
 def test_家庭快照跨重启还在(launch_provider, tmp_path):
-    snapshot = tmp_path / "family.json"
+    data_dir = tmp_path / "data"
 
-    first = launch_provider(QTFOUNDER_FAMILY_STORE=str(snapshot))
+    first = launch_provider(
+        QTFOUNDER_STORE="file", QTFOUNDER_STORE_PATH=str(data_dir)
+    )
     created = authed_json(first.base_url, "POST", "/family/families", {"name": "晨光家"})[2]
-    assert snapshot.is_file()
+    assert (data_dir / "families.json").is_file()
     first.stop()
 
-    second = launch_provider(QTFOUNDER_FAMILY_STORE=str(snapshot))
+    second = launch_provider(
+        QTFOUNDER_STORE="file", QTFOUNDER_STORE_PATH=str(data_dir)
+    )
     status, _, payload = authed_json(second.base_url, "GET", "/family/families")
     assert status == 200
     assert payload["count"] == 1

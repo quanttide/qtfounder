@@ -3,7 +3,7 @@ package weather
 import (
 	"net/http"
 
-	apihandler "github.com/quanttide-founder/qtfounder-provider/internal/handler"
+	"github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/httpx"
 )
 
 // Handler 提供 GET /weather/today。
@@ -27,13 +27,8 @@ func (h *Handler) Routes() http.Handler {
 func (h *Handler) today(w http.ResponseWriter, r *http.Request) {
 	snap, err := h.service.Today(r.Context())
 	if err != nil {
-		apihandler.WriteJSON(w, http.StatusBadGateway, map[string]any{
-			"error": map[string]string{
-				"code":    "weather_upstream_unavailable",
-				"message": "天气服务暂时不可用，请稍后重试",
-			},
-		})
+		httpx.WriteError(w, httpx.Nested, http.StatusBadGateway, "weather_upstream_unavailable", "天气服务暂时不可用，请稍后重试")
 		return
 	}
-	apihandler.WriteJSON(w, http.StatusOK, snap)
+	httpx.WriteJSON(w, http.StatusOK, snap)
 }

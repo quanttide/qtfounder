@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <access token 或 qtpat_ 个人访问令牌>" \
 
 **响应**：
 ```json
-{"version": "0.1.0-alpha.9"}
+{"version": "0.1.0-alpha.10"}
 ```
 
 ### GET /me
@@ -118,7 +118,21 @@ Family 的提醒开关字段：`remindDeadline`、`remindLocation`、`remindWeat
 
 每日刷新：FC timer 触发器 `weather-daily` 每小时投递 `weather-refresh`（自定义运行时事件经 `TimerRefresh` 识别，回调 204）；同一天命中缓存只真正请求一次上游，失败可在下一次触发时重试。
 
-配置：`QTFOUNDER_WEATHER_LOCATION`（默认上海）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 31.2304 / 121.4737）、`QTFOUNDER_WEATHER_STORE`（可选 JSON 快照路径）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。
+配置：`QTFOUNDER_WEATHER_LOCATION`（默认上海）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 31.2304 / 121.4737）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。
+
+## 持久化
+
+家庭记忆（`families.json`）与天气快照（`weather.json`）走 quanttide-core-toolkit 的 `storage`（与 qtcloud-course 同一套）：`QTFOUNDER_STORE` 选驱动——`memory`（默认，纯内存）/ `file`（本地目录）/ `oss`（生产，私有 OSS 桶，FC 容器回收数据仍在）。
+
+| 环境变量 | 说明 |
+|----------|------|
+| `QTFOUNDER_STORE` | `memory`（默认）/ `file` / `oss` |
+| `QTFOUNDER_STORE_PATH` | `file` 驱动的本地目录，默认 `data` |
+| `QTFOUNDER_OSS_BUCKET` | `oss` 驱动的桶名（生产 `qtfounder-provider`），缺了启动失败 |
+| `QTFOUNDER_OSS_ENDPOINT` | OSS Endpoint，默认 `oss-cn-hangzhou.aliyuncs.com` |
+| `QTFOUNDER_OSS_ACCESS_KEY_ID` / `QTFOUNDER_OSS_ACCESS_KEY_SECRET` | OSS 凭据，`oss` 驱动必需；缺了启动失败，不静默降级 |
+
+快照整份对象读写（一次写入整份 JSON）：家庭数据量小，照 qtcloud-course 每表一个对象的惯例；多实例并发写为最后一次覆盖。
 
 ## 错误
 
@@ -136,5 +150,6 @@ Family 的提醒开关字段：`remindDeadline`、`remindLocation`、`remindWeat
 ## 部署
 
 - FC 函数 `qtfounder-prod`，custom.debian12 + ZIP，包内只有 `bootstrap` 一个二进制（已无数据快照）
+- 持久层：`QTFOUNDER_STORE=oss` 落私有 OSS 桶 `qtfounder-provider`（`families.json` / `weather.json`）；容器回收或重部署数据仍在
 - HTTP 触发器 `authType=anonymous`：身份判定全在应用层回查身份云，边上不做 JWT 验签
 - 发版＝推 `provider/v*` tag；`deploy-provider.yml` 先跑 `go build/vet/test` 与「tag 号 == version.go」校验，全绿才打包上传并 terraform apply

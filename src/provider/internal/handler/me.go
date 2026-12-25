@@ -5,6 +5,7 @@ import (
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/authn"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+	"github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/httpx"
 )
 
 // MeHandler GET /me：把请求头里的 Authorization 原样交给身份云，返回当前账号。
@@ -24,5 +25,5 @@ func (h *MeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		identity.WriteHTTPError(w, err)
 		return
 	}
-	WriteJSON(w, http.StatusOK, user)
+	httpx.WriteJSON(w, http.StatusOK, user)
 }

@@ -5,12 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	corestorage "github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/storage"
 )
 
 // 存储层对外的三类失败语义，handler 据此换算 400/404/409。
@@ -20,12 +20,23 @@ var (
 	ErrConflict = errors.New("家庭已存在")
 )
 
-// Store 是家庭记忆的内存存储；path 非空时每次写入落一份 JSON 快照。
+// SnapshotKey 是家庭记忆快照在持久层里的对象键：整份快照一个对象，
+// 照 qtcloud-course 每表单对象的惯例（对象根下平铺）。
+const SnapshotKey = "families.json"
+
+// SnapshotBackend 是快照对象的读写后端；quanttide-core 的 storage.Storage 满足
+// （对象面 GetObject/PutObject，桶里就是 SnapshotKey 一个对象）。
+type SnapshotBackend interface {
+	GetObject(key string) ([]byte, error)
+	PutObject(key string, data []byte) error
+}
+
+// Store 是家庭记忆存储；backend 非 nil 时每次写入把整份快照落到 SnapshotKey。
 // 所有读写都过互斥锁，返回值是深拷贝，调用方拿到的数据不会被并发改到。
 type Store struct {
-	mu   sync.RWMutex
-	path string
-	db   database
+	mu      sync.RWMutex
+	backend SnapshotBackend
+	db      database
 }
 
 type database struct {
@@ -42,20 +53,23 @@ func newDatabase() database {
 	}
 }
 
-// NewStore 建存储。path 为空时纯内存；非空时启动读回快照，
-// 读不到或格式坏了就回落为空存储，不因一份坏文件起不来服务。
-func NewStore(path string) *Store {
-	s := &Store{path: path, db: newDatabase()}
-	if path == "" {
+// NewStore 建存储。backend 为 nil 时纯内存；非 nil 时启动读回 SnapshotKey 快照，
+// 读不到或格式坏了就回落为空存储，不因一份坏对象起不来服务。
+func NewStore(backend SnapshotBackend) *Store {
+	s := &Store{backend: backend, db: newDatabase()}
+	if backend == nil {
 		return s
 	}
-	b, err := os.ReadFile(path)
+	b, err := backend.GetObject(SnapshotKey)
 	if err != nil {
+		if !errors.Is(err, corestorage.ErrNotFound) {
+			log.Printf("family store: 读取 %s 失败，改用空存储: %v", SnapshotKey, err)
+		}
 		return s
 	}
 	var db database
 	if err := json.Unmarshal(b, &db); err != nil {
-		log.Printf("family store: 读取 %s 失败，改用空存储: %v", path, err)
+		log.Printf("family store: 解析 %s 失败，改用空存储: %v", SnapshotKey, err)
 		return s
 	}
 	if db.Families == nil {
@@ -71,10 +85,10 @@ func NewStore(path string) *Store {
 	return s
 }
 
-// saveLocked 先写临时文件再改名：进程中途退出也不会留下半截 JSON。
+// saveLocked 把整份快照写回 SnapshotKey；写失败只记日志（内存里的结果照常返回）。
 // 调用方必须已持写锁。
 func (s *Store) saveLocked() {
-	if s.path == "" {
+	if s.backend == nil {
 		return
 	}
 	b, err := json.MarshalIndent(s.db, "", "  ")
@@ -82,19 +96,8 @@ func (s *Store) saveLocked() {
 		log.Printf("family store: 编码失败: %v", err)
 		return
 	}
-	if dir := filepath.Dir(s.path); dir != "." && dir != "" {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			log.Printf("family store: 建目录 %s 失败: %v", dir, err)
-			return
-		}
-	}
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		log.Printf("family store: 写 %s 失败: %v", tmp, err)
-		return
-	}
-	if err := os.Rename(tmp, s.path); err != nil {
-		log.Printf("family store: 改名到 %s 失败: %v", s.path, err)
+	if err := s.backend.PutObject(SnapshotKey, b); err != nil {
+		log.Printf("family store: 写 %s 失败: %v", SnapshotKey, err)
 	}
 }
 

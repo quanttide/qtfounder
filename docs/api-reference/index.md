@@ -21,8 +21,9 @@ qtfounder 的接口目前只有 Provider API 一类：
 ## 身份与数据源
 
 - 身份：身份云 `qtcloud-auth`（`<QTFOUNDER_API_BASE_URL>/qtcloud-auth/userinfo`，唯一上游）
-- 数据源：fiction/memory 两个环境变量契约随创作数据接口一并删除；家庭记忆目前为内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
-- 天气上游：Open-Meteo（免密钥，默认上海坐标；`QTFOUNDER_WEATHER_LOCATION` / `LAT` / `LON` / `STORE` / `API_BASE_URL` 可覆盖）
+- 持久化：家庭记忆与天气快照走 quanttide-core `storage`——`QTFOUNDER_STORE` 选驱动（`memory` 默认 / `file` / `oss`），生产 `QTFOUNDER_STORE=oss` 落私有 OSS 桶 `qtfounder-provider`（`families.json` / `weather.json`）；`QTFOUNDER_OSS_*` 配连接与凭据
+- 数据源：fiction/memory 两个环境变量契约随创作数据接口一并删除（旧口径）
+- 天气上游：Open-Meteo（免密钥，默认上海坐标；`QTFOUNDER_WEATHER_LOCATION` / `LAT` / `LON` / `API_BASE_URL` 可覆盖）
 
 ## CLI（命令行）
 

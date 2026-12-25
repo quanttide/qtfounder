@@ -34,6 +34,30 @@ variable "code_object" {
   default     = "qtfounder/provider/qtfounder-provider-go-linux-amd64.zip"
 }
 
+variable "oss_data_bucket" {
+  description = "provider 运行时数据 OSS 桶（私有，QTFOUNDER_OSS_BUCKET；families.json / weather.json 两个快照对象）"
+  type        = string
+  default     = "qtfounder-provider"
+}
+
+variable "oss_endpoint" {
+  description = "阿里云 OSS Endpoint（provider 运行时 QTFOUNDER_OSS_ENDPOINT）"
+  type        = string
+  default     = "oss-cn-hangzhou.aliyuncs.com"
+}
+
+variable "oss_access_key_id" {
+  description = "provider 运行时访问 OSS 的 AccessKey ID（FC 环境变量 QTFOUNDER_OSS_ACCESS_KEY_ID；会明文落入 tfstate，生产建议后续改用 FC 密钥管理注入）"
+  type        = string
+  sensitive   = true
+}
+
+variable "oss_access_key_secret" {
+  description = "provider 运行时访问 OSS 的 AccessKey Secret（FC 环境变量 QTFOUNDER_OSS_ACCESS_KEY_SECRET；会明文落入 tfstate）"
+  type        = string
+  sensitive   = true
+}
+
 variable "fc_memory" {
   description = "FC 函数内存（MB）"
   type        = number

@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.1.0-alpha.10] - 2026-12-26
+
+### Added
+
+- 家庭与天气快照持久化接上 quanttide-core-toolkit 的 storage（照 qtcloud-course 惯例）：`QTFOUNDER_STORE=oss` 时落 OSS 桶（默认 `qtfounder-provider` 私有），家庭 `families.json` / 天气 `weather.json` 各一个快照对象；`file` 驱动给本地，`memory`（默认）纯内存；凭据缺失启动失败不静默降级
+- 配置：`QTFOUNDER_STORE`（memory / file / oss）、`QTFOUNDER_STORE_PATH`（file 目录，默认 data）、`QTFOUNDER_OSS_ENDPOINT` / `QTFOUNDER_OSS_BUCKET` / `QTFOUNDER_OSS_ACCESS_KEY_ID` / `QTFOUNDER_OSS_ACCESS_KEY_SECRET`；移除 `QTFOUNDER_FAMILY_STORE` / `QTFOUNDER_WEATHER_STORE`
+- terraform：新增私有 OSS 桶 `qtfounder-provider`（数据桶）；FC 环境变量加 `QTFOUNDER_STORE=oss` 与 `QTFOUNDER_OSS_*`；`deploy-provider.yml` 注入 `TF_VAR_oss_access_key_id/secret/endpoint`
+
+### Changed
+
+- 引入 `quanttide-core-toolkit/packages/go v0.1.0-alpha.6`（照 qtcloud-support / qtcloud-course 惯例）：`internal/config` 改用 core `config.Env`；响应与错误体改用 core `httpx`（`Nested`），删掉本地 `internal/handler.WriteJSON`；持久层走 core `storage` + blank import `storage/oss`
+- 测试：family/weather 存储测试改用 core `storage` file 驱动与内存后端（验证快照键 `families.json` / `weather.json`）；`cmd/server` 补「oss 缺凭据报错」「file 驱动跨重启仍读回家庭」；仓根 e2e 改 `QTFOUNDER_STORE=file` + `QTFOUNDER_STORE_PATH`
+- 文档：`/version` 样例同步到 `0.1.0-alpha.10`；配置与持久化说明更新
+
 ## [0.1.0-alpha.9] - 2026-12-26
 
 ### Fixed

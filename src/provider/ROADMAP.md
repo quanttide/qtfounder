@@ -2,11 +2,12 @@
 
 家庭记忆的数据与提醒服务（Go）。端位往这里取数据，加工只在 provider；账号一律回查身份云 qtcloud-auth。
 
-## 现状（2026-12-26，`provider/v0.1.0-alpha.9`）
+## 现状（2026-12-26，`provider/v0.1.0-alpha.10`）
 
 - 路由：`/healthz`、`/version`、`/me`、`/family/families` 与 `/family/families/{id}/events`、`/weather/today`；`/family/*` 与 `/weather/*` 全部经 `RequireAuth` 回查身份云
-- `internal/family`：Family / Event / FamilyPatch；内存存储，`QTFOUNDER_FAMILY_STORE` 非空时 JSON 快照落盘
-- `internal/weather`：Open-Meteo 当日天气 + 规则穿衣建议 + 按天缓存；上游失败回旧快照并标 `stale`
+- `internal/family`：Family / Event / FamilyPatch；快照落持久层（`families.json`），未配持久层时纯内存
+- `internal/weather`：Open-Meteo 当日天气 + 规则穿衣建议 + 按天缓存；上游失败回旧快照并标 `stale`；快照落持久层（`weather.json`）
+- 持久层：`QTFOUNDER_STORE`（默认 memory / file / oss）走 quanttide-core-toolkit 的 `storage`（oss 驱动 blank import）；配置走 core `config.Env`，响应走 core `httpx`（`Nested`）
 - 定时：FC timer 触发器 `weather-daily`（`@every 1h`，payload `weather-refresh`）触发按天刷新
 - 身份回查：`/me` 与 `/family/*`、`/weather/*` 统一经 `authn.UserInfo` 回查身份云，`ErrUpstream` 时按退避重试（最多 3 次尝试，100ms / 300ms）
 - 部署：`deploy-provider.yml` tag 触发 → FC 3.0，HTTP 触发器 anonymous（鉴权交给应用层）
@@ -14,13 +15,13 @@
 
 已知缺口：
 
-- FC 未配 `QTFOUNDER_FAMILY_STORE`，线上是纯内存存储，实例重启或多实例时数据会丢；持久化方案待拍板
+- 快照是整份字面覆盖读写（家庭数据量小，照 qtcloud-course 惯例）：多实例并发写最后一次覆盖
 - `remindDeadline` / `remindLocation` 只是 Family 字段，没有对应的出站提醒发送
 - lite 三页仍是静态 `data/family.ts`，尚未接 provider 的 `/family`
 
 ## 版本计划
 
-当前：`provider/v0.1.0-alpha.9`（0.1.0 预发布系列已开）
+当前：`provider/v0.1.0-alpha.10`（0.1.0 预发布系列已开）
 目标正式版：`provider/v0.1.0`——家庭记忆 + 每日天气与穿衣提醒
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
@@ -30,6 +31,7 @@
 | `provider/v0.1.0-alpha.7`（已发） | 每日计算与提醒 | FC timer 触发器、定时入口、提醒开关落地（`remindWeather`；推送通道后置） |
 | `provider/v0.1.0-alpha.8`（已发） | 身份回查韧性 | `authn.UserInfo` 对 `ErrUpstream` 重试一次；移除临时探测端点 |
 | `provider/v0.1.0-alpha.9`（已发） | 身份回查韧性加固 | `ErrUpstream` 最多 3 次尝试（退避 100ms / 300ms），401 仍不重试；补 `internal/authn` 单测 |
+| `provider/v0.1.0-alpha.10`（已发） | OSS 持久化与 quanttide-core | `QTFOUNDER_STORE=oss` 落 OSS 桶 `qtfounder-provider`（`families.json` / `weather.json`）；引入 core `storage` / `httpx` / `config` |
 | `provider/v0.1.0-beta.1` | API 冻结 | 天气与家庭接口形状定稿，lite / studio 接同一接口验证，只修接口与稳定性 |
 | `provider/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完成验收（线上 `/version`、鉴权、持久化、断网降级） |
 | `provider/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
@@ -63,7 +65,7 @@ provider 留 Go（语言形态已定）；天气落在本仓：
 ## 家庭记忆收口
 
 - [x] `/family` 鉴权：`/family/` 子树统一经 `RequireAuth` 回查身份云，401/502 口径同 `/me`（`alpha.5` 完成）
-- [ ] 持久化：定线上存储（FC 本地盘不跨实例），配 `QTFOUNDER_FAMILY_STORE` 或换共享存储
+- [x] 持久化：`QTFOUNDER_STORE=oss` 落私有 OSS 桶（`qtfounder-provider`，对象 `families.json` / `weather.json`），走 quanttide-core `storage`；`file` 给本地、`memory` 兜底（`alpha.10` 完成）
 - [ ] 提醒开关接入投递通道：`remindDeadline`、`remindLocation`、`remindWeather` 字段已在，待推送通道拍板后接线
 - [ ] 端位接线：lite 与 studio 走同一套 `/family` 接口和错误口径
 

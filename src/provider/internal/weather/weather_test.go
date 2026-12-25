@@ -10,6 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	corestorage "github.com/quanttide/quanttide-core-toolkit/packages/go/pkg/storage"
 )
 
 const sampleForecast = `{
@@ -146,7 +148,7 @@ func TestServiceCachesSameDay(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	svc := NewService(NewClient(srv.URL), NewStore(""), "上海", "31.2304", "121.4737")
+	svc := NewService(NewClient(srv.URL), NewStore(nil), "上海", "31.2304", "121.4737")
 	svc.now = func() time.Time { return time.Date(2026, 12, 25, 8, 0, 0, 0, shanghai) }
 
 	first, err := svc.Today(context.Background())
@@ -184,7 +186,7 @@ func TestServiceStaleFallback(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	svc := NewService(NewClient(srv.URL), NewStore(""), "上海", "31.2304", "121.4737")
+	svc := NewService(NewClient(srv.URL), NewStore(nil), "上海", "31.2304", "121.4737")
 	svc.now = func() time.Time { return time.Date(2026, 12, 25, 8, 0, 0, 0, shanghai) }
 	if _, err := svc.Today(context.Background()); err != nil {
 		t.Fatalf("first Today: %v", err)
@@ -200,7 +202,7 @@ func TestServiceStaleFallback(t *testing.T) {
 		t.Fatalf("stale snapshot = %+v", stale)
 	}
 
-	fresh := NewService(NewClient(srv.URL), NewStore(""), "上海", "31.2304", "121.4737")
+	fresh := NewService(NewClient(srv.URL), NewStore(nil), "上海", "31.2304", "121.4737")
 	fresh.now = svc.now
 	if _, err := fresh.Today(context.Background()); err == nil {
 		t.Fatal("没有旧快照且上游失败应报错")
@@ -208,8 +210,13 @@ func TestServiceStaleFallback(t *testing.T) {
 }
 
 func TestStorePersistence(t *testing.T) {
-	path := t.TempDir() + "/weather.json"
-	s := NewStore(path)
+	dir := t.TempDir()
+	st, err := corestorage.New(corestorage.Config{Driver: "file", Path: dir})
+	if err != nil {
+		t.Fatalf("storage file: %v", err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	s := NewStore(st)
 	s.Set(&Snapshot{
 		Date:     "2026-12-25",
 		Location: "上海",
@@ -217,7 +224,12 @@ func TestStorePersistence(t *testing.T) {
 		Advice:   Advice{Items: []string{"带伞"}},
 	})
 
-	reloaded := NewStore(path)
+	st2, err := corestorage.New(corestorage.Config{Driver: "file", Path: dir})
+	if err != nil {
+		t.Fatalf("storage file reopen: %v", err)
+	}
+	t.Cleanup(func() { _ = st2.Close() })
+	reloaded := NewStore(st2)
 	got, ok := reloaded.Get()
 	if !ok || got.Date != "2026-12-25" || len(got.Advice.Items) != 1 || got.Advice.Items[0] != "带伞" {
 		t.Fatalf("重启后快照 = %+v, ok=%v", got, ok)
@@ -231,7 +243,7 @@ func TestHandler(t *testing.T) {
 	defer srv.Close()
 
 	handlerSrv := httptest.NewServer(
-		NewHandler(NewService(NewClient(srv.URL), NewStore(""), "上海", "31.2304", "121.4737")).Routes(),
+		NewHandler(NewService(NewClient(srv.URL), NewStore(nil), "上海", "31.2304", "121.4737")).Routes(),
 	)
 	defer handlerSrv.Close()
 
@@ -260,7 +272,7 @@ func TestHandlerUpstreamError(t *testing.T) {
 	defer srv.Close()
 
 	handlerSrv := httptest.NewServer(
-		NewHandler(NewService(NewClient(srv.URL), NewStore(""), "上海", "31.2304", "121.4737")).Routes(),
+		NewHandler(NewService(NewClient(srv.URL), NewStore(nil), "上海", "31.2304", "121.4737")).Routes(),
 	)
 	defer handlerSrv.Close()
 
