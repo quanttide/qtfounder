@@ -2,7 +2,7 @@
 
 家庭记忆的 Flutter 桌面端：驻留、多步、能看全进程。数据与计算一律来自 provider，本端只管展示与操作，不各存一份计算。
 
-## 当前状态（2026-12-26，`studio/v0.1.0-alpha.5`）
+## 当前状态（2026-12-26，`studio/v0.1.0-alpha.6`）
 
 - [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）；`flutter analyze / test / build web` 全过
 - [x] 首屏家庭记忆（`alpha.2`）：`lib/screens/home_screen.dart` 回答家人 / 东西放在哪 / 快递与动态，支持切换家庭、刷新、记一条事件（仓库补 `addEvent`）；`flutter analyze / test / build web` 全过
@@ -13,7 +13,7 @@
 
 ## 版本计划
 
-当前：`studio/v0.1.0-alpha.5`（0.1.0 预发布系列已开）
+当前：`studio/v0.1.0-alpha.6`（0.1.0 预发布系列已开）
 目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
@@ -23,6 +23,7 @@
 | `studio/v0.1.0-alpha.3`（已发） | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` / `remindWeather` 开关（PUT 保存）；不接大模型、不生成文案 |
 | `studio/v0.1.0-alpha.4`（已发） | 粘贴令牌与线上站点 | 令牌由用户在页面粘贴、存浏览器 localStorage（不再编译期注入）；`deploy-studio.yml` + OSS `qtfounder-studio` + CDN `studio.founder.quanttide.com` |
 | `studio/v0.1.0-alpha.5`（已发） | qtcloud-auth 账号系统 | 登录页（用户名/手机号 + 密码）走身份云 `/oauth/token` 密码模式换 access_token；access_token 存本机（localStorage）、退出清除；参考 qtclass studio 接入方式 |
+| `studio/v0.1.0-alpha.6`（已发） | 令牌存键换新 | 本机键 `qtfounder_api_token` → `qtfounder_token`，不复用旧粘贴令牌键，确保登录页到位 |
 | `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
 | `studio/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完验收（`flutter analyze/test/build web` + 端到端） |
 | `studio/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |

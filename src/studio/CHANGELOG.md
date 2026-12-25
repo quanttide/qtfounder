@@ -2,6 +2,15 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.6] - 2026-12-26
+
+令牌存键换新，确保登录页到位。
+
+### Changed
+
+- `lib/token_store.dart`：本机存储键 `qtfounder_api_token` → `qtfounder_token`（照 qtclass `qtclass_token` 惯例）；不复用 alpha.4 粘贴令牌的旧键，避免浏览器里旧的个人访问令牌绕过登录页
+- `pubspec.yaml`：版本 0.1.0-alpha.5 → 0.1.0-alpha.6
+
 ## [0.1.0-alpha.5] - 2026-12-26
 
 接入 qtcloud-auth 账号系统（登录代替粘贴令牌）。
