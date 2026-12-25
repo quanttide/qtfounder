@@ -59,9 +59,9 @@ resource "alicloud_fcv3_function" "this" {
     QTFOUNDER_OSS_ENDPOINT          = var.oss_endpoint
     QTFOUNDER_OSS_ACCESS_KEY_ID     = var.oss_access_key_id
     QTFOUNDER_OSS_ACCESS_KEY_SECRET = var.oss_access_key_secret
-    QTFOUNDER_WEATHER_LOCATION      = "上海"
-    QTFOUNDER_WEATHER_LAT           = "31.2304"
-    QTFOUNDER_WEATHER_LON           = "121.4737"
+    QTFOUNDER_WEATHER_LOCATION      = "滁州"
+    QTFOUNDER_WEATHER_LAT           = "32.3219"
+    QTFOUNDER_WEATHER_LON           = "118.2978"
   }
 
   tags = {

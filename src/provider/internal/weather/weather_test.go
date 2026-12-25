@@ -209,6 +209,64 @@ func TestServiceStaleFallback(t *testing.T) {
 	}
 }
 
+// 换了地点不拿旧城市快照冒充：同一天也会重新取上游，返回新地点。
+func TestServiceLocationChangeRefetches(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		_, _ = w.Write([]byte(sampleForecast))
+	}))
+	defer srv.Close()
+
+	st := NewStore(nil)
+	now := func() time.Time { return time.Date(2026, 12, 25, 8, 0, 0, 0, shanghai) }
+	shanghaiSvc := NewService(NewClient(srv.URL), st, "上海", "31.2304", "121.4737")
+	shanghaiSvc.now = now
+	if _, err := shanghaiSvc.Today(context.Background()); err != nil {
+		t.Fatalf("上海 Today: %v", err)
+	}
+
+	chuzhouSvc := NewService(NewClient(srv.URL), st, "滁州", "32.3219", "118.2978")
+	chuzhouSvc.now = now
+	got, err := chuzhouSvc.Today(context.Background())
+	if err != nil {
+		t.Fatalf("滁州 Today: %v", err)
+	}
+	if got.Location != "滁州" {
+		t.Fatalf("location = %q, want 滁州", got.Location)
+	}
+	if atomic.LoadInt32(&hits) != 2 {
+		t.Fatalf("上游请求次数 = %d, want 2", hits)
+	}
+}
+
+// 换了地点且上游失败：不回旧城市的 stale 快照，直接报错。
+func TestServiceStaleFallbackRequiresSameLocation(t *testing.T) {
+	var fail int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if atomic.LoadInt32(&fail) == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		_, _ = w.Write([]byte(sampleForecast))
+	}))
+	defer srv.Close()
+
+	st := NewStore(nil)
+	shanghaiSvc := NewService(NewClient(srv.URL), st, "上海", "31.2304", "121.4737")
+	shanghaiSvc.now = func() time.Time { return time.Date(2026, 12, 25, 8, 0, 0, 0, shanghai) }
+	if _, err := shanghaiSvc.Today(context.Background()); err != nil {
+		t.Fatalf("上海 Today: %v", err)
+	}
+
+	atomic.StoreInt32(&fail, 1)
+	chuzhouSvc := NewService(NewClient(srv.URL), st, "滁州", "32.3219", "118.2978")
+	chuzhouSvc.now = func() time.Time { return time.Date(2026, 12, 25, 9, 0, 0, 0, shanghai) }
+	if _, err := chuzhouSvc.Today(context.Background()); err == nil {
+		t.Fatal("换了地点且上游失败不回旧城市快照，应报错")
+	}
+}
+
 func TestStorePersistence(t *testing.T) {
 	dir := t.TempDir()
 	st, err := corestorage.New(corestorage.Config{Driver: "file", Path: dir})

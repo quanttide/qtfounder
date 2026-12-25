@@ -24,9 +24,9 @@ type Config struct {
 	OSSAccessKeyID     string // QTFOUNDER_OSS_ACCESS_KEY_ID，oss 驱动必需
 	OSSAccessKeySecret string // QTFOUNDER_OSS_ACCESS_KEY_SECRET，oss 驱动必需
 
-	WeatherLocation   string // 天气展示地点（QTFOUNDER_WEATHER_LOCATION），默认上海
-	WeatherLat        string // 纬度（QTFOUNDER_WEATHER_LAT），默认 31.2304
-	WeatherLon        string // 经度（QTFOUNDER_WEATHER_LON），默认 121.4737
+	WeatherLocation   string // 天气展示地点（QTFOUNDER_WEATHER_LOCATION），默认滁州
+	WeatherLat        string // 纬度（QTFOUNDER_WEATHER_LAT），默认 32.3219
+	WeatherLon        string // 经度（QTFOUNDER_WEATHER_LON），默认 118.2978
 	WeatherAPIBaseURL string // 天气上游基址（QTFOUNDER_WEATHER_API_BASE_URL），空用 Open-Meteo
 }
 
@@ -42,9 +42,9 @@ func Load() *Config {
 		OSSBucket:          env.String("QTFOUNDER_OSS_BUCKET", ""),
 		OSSAccessKeyID:     env.String("QTFOUNDER_OSS_ACCESS_KEY_ID", ""),
 		OSSAccessKeySecret: env.String("QTFOUNDER_OSS_ACCESS_KEY_SECRET", ""),
-		WeatherLocation:    env.String("QTFOUNDER_WEATHER_LOCATION", "上海"),
-		WeatherLat:         env.String("QTFOUNDER_WEATHER_LAT", "31.2304"),
-		WeatherLon:         env.String("QTFOUNDER_WEATHER_LON", "121.4737"),
+		WeatherLocation:    env.String("QTFOUNDER_WEATHER_LOCATION", "滁州"),
+		WeatherLat:         env.String("QTFOUNDER_WEATHER_LAT", "32.3219"),
+		WeatherLon:         env.String("QTFOUNDER_WEATHER_LON", "118.2978"),
 		WeatherAPIBaseURL:  env.String("QTFOUNDER_WEATHER_API_BASE_URL", ""),
 	}
 }

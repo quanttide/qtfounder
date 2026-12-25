@@ -41,7 +41,7 @@ def test_天气接口需身份并给出穿衣建议(provider):
 
     status, _, payload = authed_json(provider, "GET", "/weather/today")
     assert status == 200
-    assert payload["location"] == "上海"
+    assert payload["location"] == "滁州"
     assert payload["weather"]["tempMax"] == 7.9
     assert payload["weather"]["description"] == "毛毛雨"
     assert "带伞" in payload["advice"]["items"]

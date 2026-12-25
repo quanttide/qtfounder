@@ -95,7 +95,7 @@ Family 的提醒开关字段：`remindDeadline`、`remindLocation`、`remindWeat
 ```json
 {
   "date": "2026-12-25",
-  "location": "上海",
+  "location": "滁州",
   "weather": {
     "tempMin": 1.5,
     "tempMax": 7.9,
@@ -118,7 +118,7 @@ Family 的提醒开关字段：`remindDeadline`、`remindLocation`、`remindWeat
 
 每日刷新：FC timer 触发器 `weather-daily` 每小时投递 `weather-refresh`（自定义运行时事件经 `TimerRefresh` 识别，回调 204）；同一天命中缓存只真正请求一次上游，失败可在下一次触发时重试。
 
-配置：`QTFOUNDER_WEATHER_LOCATION`（默认上海）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 31.2304 / 121.4737）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。
+配置：`QTFOUNDER_WEATHER_LOCATION`（默认滁州）、`QTFOUNDER_WEATHER_LAT` / `QTFOUNDER_WEATHER_LON`（默认 32.3219 / 118.2978）、`QTFOUNDER_WEATHER_API_BASE_URL`（默认 `https://api.open-meteo.com`）。快照按「日期 + 地点」命中：同一天换了地点也会重取，不拿旧城市快照冒充。
 
 ## 持久化
 

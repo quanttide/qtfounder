@@ -12,6 +12,7 @@
 
 - 仓根加 `pyproject.toml` 与 `tests/`：用 pytest 做端到端测试（65 条），黑盒跑 CLI 八组命令与 provider 的探活、发版验收、家庭记忆 REST（含快照重启）；每条用例隔离 `QTFOUNDER_DATA`／`XDG_DATA_HOME`／`HOME`，provider 起在随机端口，git 用例只改临时仓；`verify.yml` 加 `e2e` job（Rust + Go + Python），`pyproject.toml` 与 `tests/**` 进触发路径
 
+- qtfounder-provider 0.1.0-alpha.11：默认天气地点改滁州（`32.3219, 118.2978`）——config 默认与 terraform FC 环境同步；天气缓存按地点隔离（换地点强制重取、旧城市 stale 不冒充）
 - qtfounder-studio 0.1.0-alpha.8：侧边栏导航与今天穿什么子页——`WorkspaceShell`（固定侧边栏 + IndexedStack：家庭记忆 / 今天穿什么；底部退出登录，照 qtclass studio 惯例）、`WeatherScreen`、共享 `WeatherCard` / `SectionCard`；`flutter analyze/test/build web` 全过（23 passed）
 - qtfounder-provider 0.1.0-alpha.10：家庭与天气快照落 OSS（quanttide-core 规范）——引入 `quanttide-core-toolkit/packages/go v0.1.0-alpha.6`（`storage` + `storage/oss`、`config.Env`、`httpx` 删本地 WriteJSON）；`QTFOUNDER_STORE=oss` 落私有桶 `qtfounder-provider`（`families.json` / `weather.json`），`file` 给本地、`memory` 兜底；移除 `QTFOUNDER_FAMILY_STORE` / `QTFOUNDER_WEATHER_STORE`；terraform 加桶与 FC 环境变量；`go build/vet/test` 与 pytest 全过
 - qtfounder-studio 0.1.0-alpha.7：没有家庭时可新建家庭——空家庭态「新建家庭」弹窗，`FamilyRepository.createFamily`（`POST /family/families`）后重新加载首屏；`flutter analyze/test/build web` 全过（22 passed）

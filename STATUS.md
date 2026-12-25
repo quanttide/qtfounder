@@ -26,7 +26,7 @@
 |------|------|------|------|
 | `src/site/` | 创始人官网（React + Vite） | v0.1.0-beta.2 | ✅ 可用（beta.2 后 3 笔未发） |
 | `src/studio/` | 创始人工作台（Flutter） | studio/v0.1.0-alpha.8 | ✅ qtcloud-auth 账号登录 + 侧边栏导航 + 家庭记忆（首屏 + 天气 + 提醒 + 新建家庭）；线上 `studio.founder.quanttide.com` |
-| `src/provider/` | 服务端（Go） | provider/v0.1.0-alpha.10 | ✅ 家庭记忆 REST + 天气与穿衣提醒；持久层 `QTFOUNDER_STORE=oss`（quanttide-core storage + core httpx/config）；线上 FC 触发器 |
+| `src/provider/` | 服务端（Go） | provider/v0.1.0-alpha.11 | ✅ 家庭记忆 REST + 天气与穿衣提醒；持久层 `QTFOUNDER_STORE=oss`（quanttide-core storage + core httpx/config）；线上 FC 触发器 |
 | `src/lite/` | 微信小程序（Taro + React + TS） | — | 🔶 构建产物经微信开发者工具导入，无 tag |
 | `src/cli/` | CLI（Rust） | cli/v0.1.0 | ✅ 14 个命令组、随发 11 条 Skill、356 测试全绿；meta 已迁出 |
 

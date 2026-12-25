@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.1.0-alpha.11] - 2026-12-26
+
+### Changed
+
+- 默认天气地点由上海改为滁州（坐标 `32.3219, 118.2978`，照 Open-Meteo geocoding）：`QTFOUNDER_WEATHER_LOCATION` / `LAT` / `LON` 默认值与 `manifests/terraform/fc.tf` 同步
+- 天气缓存按地点隔离：同一天也要地点一致才命中快照；换地点后不拿旧城市快照冒充（上游失败时不回旧城市 stale，改报 502）
+- 测试：`internal/weather` 补「换地点强制重取」「旧城市 stale 不冒充」；仓根 e2e 地点断言改滁州；`/version` 样例同步到 `0.1.0-alpha.11`
+
 ## [0.1.0-alpha.10] - 2026-12-26
 
 ### Added

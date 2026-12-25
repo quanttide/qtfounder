@@ -12,8 +12,9 @@ var ErrUpstream = errors.New("weather: 上游天气服务不可用")
 
 var shanghai = time.FixedZone("Asia/Shanghai", 8*60*60)
 
-// Service 负责每日取数、规则计算与按天缓存：同一天命中快照不再打上游；
-// 上游失败时若有旧快照回旧值并标 stale，没有则报错。
+// Service 负责每日取数、规则计算与按天缓存：同一天同地点命中快照不再打上游；
+// 上游失败时若有同一地点的旧快照回旧值并标 stale，没有则报错。
+// 地点变了（QTFOUNDER_WEATHER_LOCATION/LAT/LON）不拿旧城市的快照冒充，直接重取。
 type Service struct {
 	client   *Client
 	store    *Store
@@ -38,13 +39,13 @@ func NewService(client *Client, store *Store, location, lat, lon string) *Servic
 func (s *Service) Today(ctx context.Context) (*Snapshot, error) {
 	now := s.now().In(shanghai)
 	today := now.Format("2006-01-02")
-	if cached, ok := s.store.Get(); ok && cached.Date == today {
+	if cached, ok := s.store.Get(); ok && cached.Date == today && cached.Location == s.location {
 		return cached, nil
 	}
 
 	forecast, err := s.client.Forecast(ctx, s.lat, s.lon)
 	if err != nil {
-		if cached, ok := s.store.Get(); ok {
+		if cached, ok := s.store.Get(); ok && cached.Location == s.location {
 			cached.Stale = true
 			return cached, nil
 		}
