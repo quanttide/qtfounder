@@ -2,6 +2,23 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.1] - 2026-12-25
+
+连上 provider 的家庭与事件数据层。
+
+### Added
+
+- `lib/config.dart`：线上 provider 基址默认 FC 触发器 `https://qtfounder-prod-hwqnwikxtn.cn-hangzhou.fcapp.run`，`--dart-define=QTFOUNDER_API_BASE_URL` 可覆盖；访问令牌用 `--dart-define=QTFOUNDER_API_TOKEN`（个人访问令牌，交互登录后置）
+- `lib/models/family.dart`：Family / FamilyEvent 对齐 provider `/family` 字段（remindDeadline / remindLocation / remindWeather）
+- `lib/repos/family_repository.dart`：`FamilyRepository`（fetchFamilies / fetchEvents）、`FamilySource` 抽象与 `ProviderException`，按 provider 统一错误体换算
+- `lib/screens/family_list_screen.dart`：读 `/family/families` 列出家庭（加载 / 空 / 错误与重试），显示成员与提醒开关
+- `lib/main.dart`：无令牌页说明 `--dart-define` 用法；带令牌进家庭列表
+- 测试：`test/family_test.dart`（模型解析、仓库 MockClient、错误体）与 `test/widget_test.dart`（无令牌 / 家庭列表 / 错误态）；`flutter analyze / test / build web` 全过
+
+### Changed
+
+- `pubspec.yaml`：依赖加回 `http ^1.6.0`，版本 0.0.3 → 0.1.0-alpha.1
+
 ## [0.0.3] - 2026-12-21 - 2026-12-21
 
 三块旧职能已清，端位待按家庭记忆重设。

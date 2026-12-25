@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.0.3
+version: 0.1.0-alpha.1
 
 environment:
   sdk: ^3.12.2
@@ -27,12 +27,11 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
-# 旧三块（lib/data 标注规则、lib/asset 资产抽查、lib/meta 契约）清空时，
-# 只服务它们的依赖一并移除：flutter_bloc、equatable、path、yaml、toml、http、intl。
-# 端位待按「家庭记忆」重设，重设时再按实际需要加回。
+# 旧三块清空时移除的依赖按新定位逐步加回：本版只需 http 连 provider。
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

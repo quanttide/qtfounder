@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 
+import 'config.dart';
+import 'repos/family_repository.dart';
+import 'screens/family_list_screen.dart';
+
 void main() {
-  runApp(const StudioApp());
+  runApp(StudioApp(config: AppConfig.fromEnvironment()));
 }
 
-/// studio 桌面端入口。
-///
-/// 原 `lib/asset`（资产抽查）、`lib/data`（标注规则）、`lib/meta`（契约元数据）
-/// 三块按 fiction/memory 旧架构建的职能已整体清空；qtfounder 定位收敛为
-/// 「家庭记忆」（记住家里东西放在哪、快递到没到，家人共用），本端位待按新定位
-/// 重设，暂只保留一个说明现状的页面。
+/// studio 桌面端入口：连 provider 的家庭记忆。
 class StudioApp extends StatelessWidget {
-  const StudioApp({super.key});
+  const StudioApp({super.key, required this.config, this.source});
+
+  final AppConfig config;
+  final FamilySource? source;
 
   @override
   Widget build(BuildContext context) {
+    final familySource = source ?? FamilyRepository(config: config);
     return MaterialApp(
       title: '量潮创始人 Studio',
       debugShowCheckedModeBanner: false,
@@ -27,14 +30,15 @@ class StudioApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF1F5F9),
         useMaterial3: true,
       ),
-      home: const StudioStatusPage(),
+      home: config.hasToken
+          ? FamilyListScreen(source: familySource)
+          : const _MissingTokenPage(),
     );
   }
 }
 
-/// 端位现状页：不描述任何未定的界面。
-class StudioStatusPage extends StatelessWidget {
-  const StudioStatusPage({super.key});
+class _MissingTokenPage extends StatelessWidget {
+  const _MissingTokenPage();
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,12 @@ class StudioStatusPage extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text('家庭记忆的桌面端尚未重设', textAlign: TextAlign.center),
+          child: Text(
+            '家庭记忆桌面端需要身份令牌：\n'
+            '运行时通过 --dart-define=QTFOUNDER_API_TOKEN=<个人访问令牌> 提供，\n'
+            'provider 地址用 --dart-define=QTFOUNDER_API_BASE_URL=... 覆盖。',
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );

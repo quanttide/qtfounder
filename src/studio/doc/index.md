@@ -4,11 +4,14 @@
 
 qtfounder 是家庭记忆应用：记住家里东西放在哪、快递到没到，家人共用。studio 是它的 Flutter 桌面端端位。
 
-**当前状态：端位待按家庭记忆重设。** 原 `lib/asset`（资产抽查）、`lib/data`（标注规则设计）、`lib/meta`（契约元数据）三块均按 fiction / memory 旧架构建，已整体清空，清空记录见 [CHANGELOG](../CHANGELOG.md)。
+**当前状态（`studio/v0.1.0-alpha.1`）：已接上 provider 的家庭与事件数据层。** 原 `lib/asset`（资产抽查）、`lib/data`（标注规则设计）、`lib/meta`（契约元数据）三块已整体清空，见 [CHANGELOG](../CHANGELOG.md)。
 
 ## 当前形态
 
-`lib/main.dart` 是唯一代码：启动后一页说明「家庭记忆的桌面端尚未重设」。没有导航栏、没有命名路由、没有业务页面；依赖只有 `flutter`。
+- 无令牌时：`lib/main.dart` 提示用 `--dart-define=QTFOUNDER_API_TOKEN=<个人访问令牌>` 提供令牌，`--dart-define=QTFOUNDER_API_BASE_URL=...` 覆盖 provider 地址（默认线上 FC 触发器）
+- 带令牌时：`lib/screens/family_list_screen.dart` 读 `GET /family/families` 列出家庭（加载/空/错误/刷新），显示成员与提醒开关
+- 数据层：`lib/models/family.dart`（Family / FamilyEvent）；`lib/repos/family_repository.dart`（`FamilyRepository` 提供 `fetchFamilies` / `fetchEvents`，错误按 provider 统一错误体转 `ProviderException`）
+- 没有：写事件、天气卡片、导航栏、命名路由、本机登录
 
 ## 文档
 

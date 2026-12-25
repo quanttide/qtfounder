@@ -2,19 +2,19 @@
 
 家庭记忆的 Flutter 桌面端：驻留、多步、能看全进程。数据与计算一律来自 provider，本端只管展示与操作，不各存一份计算。
 
-## 当前状态（2026-12-25，`studio/v0.0.3`）
+## 当前状态（2026-12-25，`studio/v0.1.0-alpha.1`）
 
-- [x] 入口 `lib/main.dart` 只留一页现状说明（「家庭记忆的桌面端尚未重设」），`flutter analyze` / `flutter test` 全绿
+- [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）、`lib/screens/family_list_screen.dart`（家庭列表：加载/空/错误/刷新）；`flutter analyze / test / build web` 全过
 - [x] 旧三块已清：`lib/asset`、`lib/data`、`lib/meta` 与它们的路由、测试、专用依赖、`assets/contracts/` 契约一并删除（2026-12-21）
 
 ## 版本计划
 
-当前：`studio/v0.0.3`（清空期版本；家庭记忆桌面端的 0.1.0 预发布系列尚未开始）
+当前：`studio/v0.1.0-alpha.1`（0.1.0 预发布系列已开）
 目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
-| `studio/v0.1.0-alpha.1` | 接上 provider | 账号/配置注入、Family / Event 模型与 repository、读 `/family/families`（需先拍板账号形态与 provider 基址注入） |
+| `studio/v0.1.0-alpha.1`（已发） | 接上 provider | 账号/配置注入、Family / Event 模型与 repository、读 `/family/families` 与事件 |
 | `studio/v0.1.0-alpha.2` | 首屏家庭记忆 | 快递/收纳/家人入口、写事件、错误口径展示 |
 | `studio/v0.1.0-alpha.3` | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` 开关；不接大模型、不生成文案（依赖 provider 天气接口） |
 | `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
@@ -23,23 +23,24 @@
 
 约定：
 - 每版按 `studio/v*` 发 tag，版本号同步 `pubspec.yaml`、`src/studio/CHANGELOG.md` 与仓库 CHANGELOG。
-- 待拍板项（账号/令牌形态、provider 基址注入、天气归属与通道）未决时对应版本不开。
+- 决策（2026-12-25）：令牌用个人访问令牌经 `--dart-define=QTFOUNDER_API_TOKEN` 注入（交互登录后置）；provider 基址默认线上 FC 触发器，`--dart-define=QTFOUNDER_API_BASE_URL` 覆盖。
 - `v0.0.3` 到 `v0.1.0` 之间不设中间正式版；清理期结束后直接走 0.1.0 预发布线。
 - 预发布阶段按 alpha → beta → rc → 正式晋级；正式版由人拍板。
 
 ## 阶段一：接上 provider（家庭记忆）
 
-- [ ] 定账号与配置：provider 基址怎么注入（`--dart-define` 还是运行时配置）、桌面端登录 / 令牌怎么拿（身份云 qtcloud-auth），与 lite 同一口径
-- [ ] 数据层：Family / Event 模型与 repository，字段对齐 provider `/family`（不复用归档代码，不沿用 fiction / memory 契约）；错误按 provider 统一错误体展示
+- [x] 定账号与配置：provider 基址默认线上 FC 触发器、`--dart-define=QTFOUNDER_API_BASE_URL` 覆盖；令牌 `--dart-define=QTFOUNDER_API_TOKEN`（个人访问令牌）（`alpha.1` 完成）
+- [x] 数据层：Family / FamilyEvent 模型与 `FamilyRepository`（fetchFamilies / fetchEvents，统一错误体转 ProviderException），字段对齐 provider `/family`（不复用归档代码，不沿用 fiction / memory 契约）（`alpha.1` 完成）
 - [ ] 首屏：一家人看得懂的入口，回答「东西放在哪 / 快递到没到 / 家人共用」，不按工程概念分栏
-- [ ] 验证：`flutter analyze && flutter test && flutter build web`；连 provider 能读 `/family/families` 并写一条事件
+- [x] 本地验证：`flutter analyze && flutter test && flutter build web` 全过（`alpha.1`）
+- [ ] 端到端：连线上 provider 读 `/family/families` 并写一条事件（`alpha.2`）
 
 ## 阶段二：天气与穿衣提醒
 
 - [ ] 天气卡片：展示 provider 当日天气与穿衣建议（同一 `GET /weather/today`），不在 studio 调上游天气 API、不在本地算规则
 - [ ] 文案与模型口径：第一版不接大模型；天气与穿衣建议由 provider 规则计算并以模板文案返回，studio 只渲染结构化的 `weather` / `advice` 字段，不生成文案
-- [ ] 提醒配置与展示：`remindDeadline` / `remindLocation` 开关（Family 字段已有），穿衣提醒开关待 provider 定；桌面端只展示与开关，发送由 provider / 通道决定
-- [ ] 桌面端是否承接本机通知，还是只做页面展示，待提醒通道拍板
+- [ ] 提醒配置与展示：`remindDeadline` / `remindLocation` / `remindWeather` 开关（Family 字段已有），桌面端只展示与开关，发送由 provider / 通道决定
+- [ ] 桌面端是否承接本机通知：第一版只做页面展示（provider 侧已拍板），本机通知后置
 
 ## 不做
 
@@ -50,9 +51,7 @@
 
 ## 待拍板
 
-- 桌面端账号 / 令牌形态（身份云登录）
-- provider 基址的配置注入方式
-- 天气归属与提醒通道（与 provider 路线图同一拍板）
+无（2026-12-25 已定：令牌走 `--dart-define=QTFOUNDER_API_TOKEN` 个人访问令牌；基址默认线上 FC 触发器并可 `--dart-define=QTFOUNDER_API_BASE_URL` 覆盖；天气归属 provider、提醒第一版页面展示）
 
 ## 验收
 
