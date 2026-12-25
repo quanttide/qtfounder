@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/family.dart';
+import '../models/weather.dart';
 
 /// provider 错误信封 `{"error":{"code":"...","message":"..."}}` 的 Dart 表示。
 class ProviderException implements Exception {
@@ -28,6 +29,15 @@ abstract class FamilySource {
     String? actor,
     String? source,
   });
+
+  Future<Family> updateFamily(
+    String familyId, {
+    bool? remindDeadline,
+    bool? remindLocation,
+    bool? remindWeather,
+  });
+
+  Future<WeatherSnapshot> fetchWeatherToday();
 }
 
 class FamilyRepository implements FamilySource {
@@ -100,6 +110,42 @@ class FamilyRepository implements FamilySource {
     );
     final payload = _decode(response);
     return FamilyEvent.fromJson(payload);
+  }
+
+  @override
+  Future<Family> updateFamily(
+    String familyId, {
+    bool? remindDeadline,
+    bool? remindLocation,
+    bool? remindWeather,
+  }) async {
+    final body = <String, dynamic>{};
+    if (remindDeadline != null) {
+      body['remindDeadline'] = remindDeadline;
+    }
+    if (remindLocation != null) {
+      body['remindLocation'] = remindLocation;
+    }
+    if (remindWeather != null) {
+      body['remindWeather'] = remindWeather;
+    }
+    final response = await _client.put(
+      _uri('/family/families/$familyId'),
+      headers: {..._headers, 'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+    final payload = _decode(response);
+    return Family.fromJson(payload);
+  }
+
+  @override
+  Future<WeatherSnapshot> fetchWeatherToday() async {
+    final response = await _client.get(
+      _uri('/weather/today'),
+      headers: _headers,
+    );
+    final payload = _decode(response);
+    return WeatherSnapshot.fromJson(payload);
   }
 
   Uri _uri(String path) => Uri.parse('${config.normalizedBaseUrl}$path');

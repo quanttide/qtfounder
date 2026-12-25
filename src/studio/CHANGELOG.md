@@ -2,6 +2,21 @@
 
 studio 的版本记录，仓库级版本见 [仓库 CHANGELOG](../../CHANGELOG.md)。
 
+## [0.1.0-alpha.3] - 2026-12-25
+
+天气卡片与提醒开关。
+
+### Added
+
+- `lib/models/weather.dart`：WeatherDaily / WeatherAdvice / WeatherSnapshot 对齐 provider `GET /weather/today`
+- `FamilyRepository.fetchWeatherToday` 与 `updateFamily`（PUT 部分更新提醒开关）
+- `lib/screens/home_screen.dart`：「今天穿什么」卡片渲染 `weather` / `advice`（含 stale 标记、依据与模板文案）；提醒区三个开关（`remindDeadline` / `remindLocation` / `remindWeather`）切换后 PUT 保存；天气失败不拖垮家庭首屏
+- 测试：仓库补天气读取与提醒更新用例；widget 补天气卡片与提醒切换用例
+
+### Changed
+
+- `pubspec.yaml`：版本 0.1.0-alpha.2 → 0.1.0-alpha.3
+
 ## [0.1.0-alpha.2] - 2026-12-25
 
 首屏家庭记忆与写事件。

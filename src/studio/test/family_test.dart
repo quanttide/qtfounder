@@ -136,6 +136,69 @@ void main() {
     expect(event.text, '取回快递');
   });
 
+  test('FamilyRepository 读当日天气与穿衣建议', () async {
+    final client = MockClient((request) async {
+      expect(request.url.toString(), 'https://example.com/weather/today');
+      expect(request.headers['Authorization'], 'Bearer qtpat_test');
+      return jsonResponse({
+        'date': '2026-12-25',
+        'location': '上海',
+        'weather': {
+          'tempMin': 1.5,
+          'tempMax': 7.9,
+          'precipitationProbability': 100,
+          'windSpeedMax': 19.6,
+          'uvIndexMax': 4,
+          'weatherCode': 55,
+          'description': '毛毛雨',
+        },
+        'advice': {
+          'level': '寒冷',
+          'items': ['厚外套', '带伞'],
+          'reason': '降水概率 100%',
+          'text': '今天毛毛雨，2~8°C，建议厚外套、带伞。',
+        },
+        'stale': false,
+        'fetchedAt': '2026-12-25T08:00:00+08:00',
+      }, 200);
+    });
+    final repo = FamilyRepository(
+      config: const AppConfig(baseUrl: 'https://example.com', token: 'qtpat_test'),
+      client: client,
+    );
+    final snapshot = await repo.fetchWeatherToday();
+    expect(snapshot.location, '上海');
+    expect(snapshot.weather.tempMax, 7.9);
+    expect(snapshot.weather.description, '毛毛雨');
+    expect(snapshot.advice.items, ['厚外套', '带伞']);
+    expect(snapshot.stale, isFalse);
+  });
+
+  test('FamilyRepository 部分更新提醒开关', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'PUT');
+      expect(request.url.toString(), 'https://example.com/family/families/fam_1');
+      expect(jsonDecode(request.body), {'remindWeather': true});
+      return jsonResponse({
+        'id': 'fam_1',
+        'name': '咱们乞',
+        'members': ['我'],
+        'locations': [],
+        'rooms': [],
+        'areaRules': {},
+        'remindDeadline': false,
+        'remindLocation': false,
+        'remindWeather': true,
+      }, 200);
+    });
+    final repo = FamilyRepository(
+      config: const AppConfig(baseUrl: 'https://example.com', token: 'qtpat_test'),
+      client: client,
+    );
+    final updated = await repo.updateFamily('fam_1', remindWeather: true);
+    expect(updated.remindWeather, isTrue);
+  });
+
   test('FamilyRepository 按 provider 错误体抛 ProviderException', () async {
     final client = MockClient((request) async {
       return jsonResponse({

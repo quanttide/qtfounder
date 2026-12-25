@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qtfounder_studio/config.dart';
 import 'package:qtfounder_studio/main.dart';
 import 'package:qtfounder_studio/models/family.dart';
+import 'package:qtfounder_studio/models/weather.dart';
 import 'package:qtfounder_studio/repos/family_repository.dart';
 
 class _FakeFamilySource implements FamilySource {
@@ -13,6 +14,7 @@ class _FakeFamilySource implements FamilySource {
   final List<FamilyEvent> events;
   final Object? error;
   final List<FamilyEvent> added = [];
+  final List<Map<String, bool?>> updates = [];
 
   @override
   Future<List<Family>> fetchFamilies() async {
@@ -41,6 +43,77 @@ class _FakeFamilySource implements FamilySource {
     added.add(created);
     return created;
   }
+
+  @override
+  Future<WeatherSnapshot> fetchWeatherToday() async => _weatherSnapshot();
+
+  @override
+  Future<Family> updateFamily(
+    String familyId, {
+    bool? remindDeadline,
+    bool? remindLocation,
+    bool? remindWeather,
+  }) async {
+    updates.add({
+      'deadline': remindDeadline,
+      'location': remindLocation,
+      'weather': remindWeather,
+    });
+    final current = families.firstWhere(
+      (item) => item.id == familyId,
+      orElse: _family,
+    );
+    return Family(
+      id: current.id,
+      name: current.name,
+      members: current.members,
+      locations: current.locations,
+      rooms: current.rooms,
+      areaRules: current.areaRules,
+      remindDeadline: remindDeadline ?? current.remindDeadline,
+      remindLocation: remindLocation ?? current.remindLocation,
+      remindWeather: remindWeather ?? current.remindWeather,
+    );
+  }
+}
+
+WeatherSnapshot _weatherSnapshot() => const WeatherSnapshot(
+  date: '2026-12-25',
+  location: '上海',
+  weather: WeatherDaily(
+    tempMin: 1.5,
+    tempMax: 7.9,
+    precipitationProbability: 100,
+    windSpeedMax: 19.6,
+    uvIndexMax: 4,
+    weatherCode: 55,
+    description: '毛毛雨',
+  ),
+  advice: WeatherAdvice(
+    level: '寒冷',
+    items: ['厚外套', '带伞'],
+    reason: '降水概率 100%',
+    text: '今天毛毛雨，2~8°C，建议厚外套、带伞。',
+  ),
+  stale: false,
+  fetchedAt: '2026-12-25T08:00:00+08:00',
+);
+
+Future<void> _pumpHome(WidgetTester tester, FamilySource source) async {
+  tester.view.physicalSize = const Size(1000, 2000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    StudioApp(
+      config: const AppConfig(
+        baseUrl: 'https://example.com',
+        token: 'qtpat_test',
+      ),
+      source: source,
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 Family _family() => const Family(
@@ -70,43 +143,24 @@ void main() {
       [_family()],
       events: const [FamilyEvent(time: '昨天 16:18', actor: '妈', text: '红糖到了')],
     );
-    await tester.pumpWidget(
-      StudioApp(
-        config: const AppConfig(
-          baseUrl: 'https://example.com',
-          token: 'qtpat_test',
-        ),
-        source: source,
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpHome(tester, source);
     expect(find.text('咱们仨'), findsOneWidget);
     expect(find.text('我'), findsOneWidget);
     expect(find.text('爸'), findsOneWidget);
     expect(find.text('妈'), findsOneWidget);
     expect(find.text('收纳房间：书房'), findsOneWidget);
     expect(find.textContaining('昨天 16:18 · 妈：红糖到了'), findsOneWidget);
+    expect(find.textContaining('今天穿什么'), findsOneWidget);
+    expect(find.text('等级：寒冷；厚外套、带伞'), findsOneWidget);
+    expect(find.text('依据：降水概率 100%'), findsOneWidget);
   });
 
   testWidgets('记一条事件会调用 addEvent 并显示', (tester) async {
     final source = _FakeFamilySource([_family()]);
-    await tester.pumpWidget(
-      StudioApp(
-        config: const AppConfig(
-          baseUrl: 'https://example.com',
-          token: 'qtpat_test',
-        ),
-        source: source,
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpHome(tester, source);
 
-    await tester.ensureVisible(find.byType(TextField).at(0));
     await tester.enterText(find.byType(TextField).at(0), '我');
-    await tester.ensureVisible(find.byType(TextField).at(1));
     await tester.enterText(find.byType(TextField).at(1), '取回快递');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, '记一条'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '记一条'));
     await tester.pumpAndSettle();
 
@@ -114,6 +168,15 @@ void main() {
     expect(source.added.first.text, '取回快递');
     expect(source.added.first.actor, '我');
     expect(find.textContaining('刚刚 · 我：取回快递'), findsOneWidget);
+  });
+
+  testWidgets('切换天气穿衣提醒会调 updateFamily', (tester) async {
+    final source = _FakeFamilySource([_family()]);
+    await _pumpHome(tester, source);
+    await tester.tap(find.widgetWithText(SwitchListTile, '天气穿衣提醒'));
+    await tester.pumpAndSettle();
+    expect(source.updates, hasLength(1));
+    expect(source.updates.first['weather'], isFalse);
   });
 
   testWidgets('provider 错误按统一错误体展示', (tester) async {

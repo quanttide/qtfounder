@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/family.dart';
+import '../models/weather.dart';
 import '../repos/family_repository.dart';
 
 /// alpha.2：首屏家庭记忆——家人、东西放在哪、快递与动态；可追加一条事件。
@@ -23,6 +24,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Family> _families = const [];
   Family? _family;
   List<FamilyEvent> _events = const [];
+  WeatherSnapshot? _weather;
+  String? _weatherError;
 
   @override
   void initState() {
@@ -54,6 +57,13 @@ class _HomeScreenState extends State<HomeScreen> {
       final events = family == null
           ? const <FamilyEvent>[]
           : await widget.source.fetchEvents(family.id);
+      WeatherSnapshot? weather;
+      String? weatherError;
+      try {
+        weather = await widget.source.fetchWeatherToday();
+      } catch (error) {
+        weatherError = _describeError(error);
+      }
       if (!mounted) {
         return;
       }
@@ -61,6 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _families = families;
         _family = family;
         _events = events;
+        _weather = weather;
+        _weatherError = weatherError;
         _loading = false;
       });
     } catch (error) {
@@ -102,12 +114,53 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       setState(() => _sending = false);
-      final message = error is ProviderException ? error.message : error.toString();
+      final message = error is ProviderException
+          ? error.message
+          : error.toString();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('写入失败：$message')));
+    }
+  }
+
+  Future<void> _toggleReminder({
+    bool? deadline,
+    bool? location,
+    bool? weather,
+  }) async {
+    final family = _family;
+    if (family == null) {
+      return;
+    }
+    try {
+      final updated = await widget.source.updateFamily(
+        family.id,
+        remindDeadline: deadline,
+        remindLocation: location,
+        remindWeather: weather,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _family = updated;
+        _families = [
+          for (final item in _families) item.id == updated.id ? updated : item,
+        ];
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('写入失败：$message')),
+        SnackBar(content: Text('更新提醒失败：${_describeError(error)}')),
       );
     }
   }
+
+  String _describeError(Object error) => error is ProviderException
+      ? '${error.message}（${error.code}）'
+      : error.toString();
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +185,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final error = _error;
     if (error != null) {
-      return _ErrorView(error: error, onRetry: () => _load(familyId: _family?.id));
+      return _ErrorView(
+        error: error,
+        onRetry: () => _load(familyId: _family?.id),
+      );
     }
     final family = _family;
     if (_families.isEmpty || family == null) {
@@ -149,6 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         Text(family.name, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
+        _WeatherCard(weather: _weather, error: _weatherError),
+        const SizedBox(height: 12),
         _SectionCard(
           title: '家人',
           child: family.members.isEmpty
@@ -156,13 +214,48 @@ class _HomeScreenState extends State<HomeScreen> {
               : Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: [for (final member in family.members) Chip(label: Text(member))],
+                  children: [
+                    for (final member in family.members)
+                      Chip(label: Text(member)),
+                  ],
                 ),
         ),
         const SizedBox(height: 12),
-        _SectionCard(title: '东西放在哪', child: _PlacesView(family: family)),
+        _SectionCard(
+          title: '提醒',
+          child: Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('取件时限提醒'),
+                value: family.remindDeadline,
+                onChanged: (value) => _toggleReminder(deadline: value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('存放位置提醒'),
+                value: family.remindLocation,
+                onChanged: (value) => _toggleReminder(location: value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('天气穿衣提醒'),
+                value: family.remindWeather,
+                onChanged: (value) => _toggleReminder(weather: value),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 12),
-        _SectionCard(title: '快递与动态', child: _EventsView(events: _events)),
+        _SectionCard(
+          title: '东西放在哪',
+          child: _PlacesView(family: family),
+        ),
+        const SizedBox(height: 12),
+        _SectionCard(
+          title: '快递与动态',
+          child: _EventsView(events: _events),
+        ),
         const SizedBox(height: 12),
         _SectionCard(
           title: '记一条',
@@ -239,6 +332,43 @@ class _FamilyPicker extends StatelessWidget {
   }
 }
 
+class _WeatherCard extends StatelessWidget {
+  const _WeatherCard({required this.weather, required this.error});
+
+  final WeatherSnapshot? weather;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = weather;
+    if (snapshot == null) {
+      return _SectionCard(
+        title: '今天穿什么',
+        child: Text(error == null ? '正在获取天气…' : '天气暂不可用：$error'),
+      );
+    }
+    final daily = snapshot.weather;
+    final advice = snapshot.advice;
+    return _SectionCard(
+      title: '今天穿什么${snapshot.stale ? '（旧数据）' : ''}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${snapshot.date} · ${snapshot.location} · ${daily.description} ${daily.tempMin.toStringAsFixed(0)}~${daily.tempMax.toStringAsFixed(0)}°C',
+          ),
+          const SizedBox(height: 4),
+          Text('等级：${advice.level}；${advice.items.join('、')}'),
+          const SizedBox(height: 4),
+          Text(advice.text),
+          const SizedBox(height: 4),
+          Text('依据：${advice.reason}'),
+        ],
+      ),
+    );
+  }
+}
+
 class _SectionCard extends StatelessWidget {
   const _SectionCard({required this.title, required this.child});
 
@@ -271,7 +401,9 @@ class _PlacesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rooms = family.rooms.isEmpty ? '还没有收纳房间' : family.rooms.join('、');
-    final locations = family.locations.isEmpty ? '还没有可取件后放的区域' : family.locations.join('、');
+    final locations = family.locations.isEmpty
+        ? '还没有可取件后放的区域'
+        : family.locations.join('、');
     final rules = family.areaRules.entries
         .map((entry) => '${entry.key} → ${entry.value}')
         .join('；');
@@ -323,7 +455,9 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final providerError = error is ProviderException ? error as ProviderException : null;
+    final providerError = error is ProviderException
+        ? error as ProviderException
+        : null;
     final message = providerError?.message ?? error.toString();
     final code = providerError?.code;
     return Center(
@@ -334,7 +468,10 @@ class _ErrorView extends StatelessWidget {
           children: [
             const Text('连不上 provider'),
             const SizedBox(height: 8),
-            Text(code == null ? message : '$message（$code）', textAlign: TextAlign.center),
+            Text(
+              code == null ? message : '$message（$code）',
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('重试')),
           ],

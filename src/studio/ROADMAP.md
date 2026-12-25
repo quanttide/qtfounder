@@ -2,22 +2,23 @@
 
 家庭记忆的 Flutter 桌面端：驻留、多步、能看全进程。数据与计算一律来自 provider，本端只管展示与操作，不各存一份计算。
 
-## 当前状态（2026-12-25，`studio/v0.1.0-alpha.2`）
+## 当前状态（2026-12-25，`studio/v0.1.0-alpha.3`）
 
 - [x] 接上 provider（`alpha.1`）：`lib/config.dart`（`QTFOUNDER_API_BASE_URL` / `QTFOUNDER_API_TOKEN`）、`lib/models`（Family / FamilyEvent）、`lib/repos/family_repository.dart`（fetchFamilies / fetchEvents + ProviderException）；`flutter analyze / test / build web` 全过
 - [x] 首屏家庭记忆（`alpha.2`）：`lib/screens/home_screen.dart` 回答家人 / 东西放在哪 / 快递与动态，支持切换家庭、刷新、记一条事件（仓库补 `addEvent`）；`flutter analyze / test / build web` 全过
+- [x] 天气与提醒展示（`alpha.3`）：HomeScreen 加「今天穿什么」卡片（渲染 provider `/weather/today` 的 `weather` / `advice`，含 stale 标记）；提醒区三个开关经 `updateFamily` PUT 保存；仓库补 `fetchWeatherToday` / `updateFamily`；`flutter analyze / test / build web` 全过
 - [x] 旧三块已清：`lib/asset`、`lib/data`、`lib/meta` 与它们的路由、测试、专用依赖、`assets/contracts/` 契约一并删除（2026-12-21）
 
 ## 版本计划
 
-当前：`studio/v0.1.0-alpha.2`（0.1.0 预发布系列已开）
+当前：`studio/v0.1.0-alpha.3`（0.1.0 预发布系列已开）
 目标正式版：`studio/v0.1.0`——家庭记忆桌面端首个正式版（接 provider，含天气与穿衣提醒展示）
 
 | 版本 | 范围 | 对应 TODO / 门禁 |
 |------|------|------------------|
 | `studio/v0.1.0-alpha.1`（已发） | 接上 provider | 账号/配置注入、Family / Event 模型与 repository、读 `/family/families` 与事件 |
 | `studio/v0.1.0-alpha.2`（已发） | 首屏家庭记忆 | HomeScreen（家人 / 东西放在哪 / 快递与动态）、写事件、错误口径展示 |
-| `studio/v0.1.0-alpha.3` | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` 开关；不接大模型、不生成文案（依赖 provider 天气接口） |
+| `studio/v0.1.0-alpha.3`（已发） | 天气与提醒展示 | 天气卡片渲染 provider 的 `weather` / `advice`、`remindDeadline` / `remindLocation` / `remindWeather` 开关（PUT 保存）；不接大模型、不生成文案 |
 | `studio/v0.1.0-beta.1` | 接口冻结 | 与 provider beta 对齐联调，只修问题 |
 | `studio/v0.1.0-rc.1` | 功能冻结 | 只修 bug，走完验收（`flutter analyze/test/build web` + 端到端） |
 | `studio/v0.1.0` | 正式版 | 去掉后缀，需人类决定发版；验收全过 |
@@ -38,10 +39,10 @@
 
 ## 阶段二：天气与穿衣提醒
 
-- [ ] 天气卡片：展示 provider 当日天气与穿衣建议（同一 `GET /weather/today`），不在 studio 调上游天气 API、不在本地算规则
-- [ ] 文案与模型口径：第一版不接大模型；天气与穿衣建议由 provider 规则计算并以模板文案返回，studio 只渲染结构化的 `weather` / `advice` 字段，不生成文案
-- [ ] 提醒配置与展示：`remindDeadline` / `remindLocation` / `remindWeather` 开关（Family 字段已有），桌面端只展示与开关，发送由 provider / 通道决定
-- [ ] 桌面端是否承接本机通知：第一版只做页面展示（provider 侧已拍板），本机通知后置
+- [x] 天气卡片：展示 provider 当日天气与穿衣建议（同一 `GET /weather/today`），不在 studio 调上游天气 API、不在本地算规则（`alpha.3` 完成）
+- [x] 文案与模型口径：第一版不接大模型；天气与穿衣建议由 provider 规则计算并以模板文案返回，studio 只渲染结构化的 `weather` / `advice` 字段，不生成文案（`alpha.3` 完成）
+- [x] 提醒配置与展示：`remindDeadline` / `remindLocation` / `remindWeather` 开关（Family 字段已有），`updateFamily` PUT 保存，发送由 provider / 通道决定（`alpha.3` 完成）
+- [x] 桌面端是否承接本机通知：第一版只做页面展示（provider 侧已拍板），本机通知后置
 
 ## 不做
 
