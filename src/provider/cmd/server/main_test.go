@@ -2,12 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/config"
 	"github.com/quanttide-founder/qtfounder-provider/internal/middleware"
@@ -266,9 +268,10 @@ func TestWeatherRequiresAuth(t *testing.T) {
 
 func TestTimerRefresh(t *testing.T) {
 	var hits int32
+	today := time.Now().In(time.FixedZone("Asia/Shanghai", 8*60*60)).Format("2006-01-02")
 	weatherSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		atomic.AddInt32(&hits, 1)
-		_, _ = w.Write([]byte(`{"daily":{"time":["2026-12-25"],"temperature_2m_max":[7.9],"temperature_2m_min":[1.5],"precipitation_probability_max":[100],"wind_speed_10m_max":[19.6],"uv_index_max":[4],"weather_code":[55]}}`))
+		_, _ = w.Write([]byte(fmt.Sprintf(`{"daily":{"time":[%q],"temperature_2m_max":[7.9],"temperature_2m_min":[1.5],"precipitation_probability_max":[100],"wind_speed_10m_max":[19.6],"uv_index_max":[4],"weather_code":[55]}}`, today)))
 	}))
 	defer weatherSrv.Close()
 	up := startMockUpstream(t, nil)

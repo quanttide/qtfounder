@@ -9,8 +9,10 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/quanttide-founder/qtfounder-provider/internal/config"
 	"github.com/quanttide-founder/qtfounder-provider/internal/family"
@@ -69,6 +71,34 @@ func buildRouter(cfg *config.Config) http.Handler {
 	weatherMux := http.NewServeMux()
 	weather.NewHandler(weatherSvc).Register(weatherMux)
 	mux.Handle("/weather/", middleware.RequireAuth(auth)(weatherMux))
+
+	// 临时依赖探测：只吐上游状态/错误，不含任何凭据（排查 FC 出网用，修复后删）。
+	mux.HandleFunc("GET /healthz/deps", func(w http.ResponseWriter, r *http.Request) {
+		client := &http.Client{Timeout: 5 * time.Second}
+		out := map[string]any{}
+		probe := func(name, url, authorization string) {
+			req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil)
+			if err != nil {
+				out[name] = map[string]any{"error": err.Error()}
+				return
+			}
+			if authorization != "" {
+				req.Header.Set("Authorization", authorization)
+			}
+			resp, err := client.Do(req)
+			if err != nil {
+				out[name] = map[string]any{"error": err.Error()}
+				return
+			}
+			defer resp.Body.Close() //nolint:errcheck
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 200))
+			out[name] = map[string]any{"status": resp.StatusCode, "body": string(body)}
+		}
+		probe("identity", cfg.AuthBase()+"/userinfo", "Bearer probe")
+		probe("weather", weather.NewClient(cfg.WeatherAPIBaseURL).BaseURL+"/v1/forecast?latitude="+cfg.WeatherLat+"&longitude="+cfg.WeatherLon+"&daily=temperature_2m_max&timezone=Asia%2FShanghai&forecast_days=1", "")
+		payload := map[string]any{"deps": out}
+		handler.WriteJSON(w, http.StatusOK, payload)
+	})
 
 	// FC timer 触发：事件 payload 为 weather-refresh 时调一次 Weather.Today（按天缓存，
 	// 同一天只真正取一次上游）；无事件时不影响正常路由。
